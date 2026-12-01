@@ -11,6 +11,46 @@
         }
       }
     },
+    "—" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "—"
+          }
+        }
+      }
+    },
+    "“%@” is already in your library. Choose a different name to install this aibo." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”已存在。请选择其他名称以安装此 Aibo。"
+          }
+        }
+      }
+    },
+    "“%@” is already in your library. Choose a different name." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”已存在。请选择其他名称。"
+          }
+        }
+      }
+    },
+    "“%@” was not found on Petdex" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Petdex 上未找到“%@”"
+          }
+        }
+      }
+    },
     "%@ is not installed." : {
       "localizations" : {
         "zh-Hans" : {
@@ -132,17 +172,6 @@
         }
       }
     },
-    "API keys and other private information are not exported." : {
-      "comment" : "Backup page. Small line under Export.",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "API Key 等隐私信息不会导出。"
-          }
-        }
-      }
-    },
     "About" : {
       "localizations" : {
         "zh-Hans" : {
@@ -183,29 +212,6 @@
         }
       }
     },
-    "Add On" : {
-      "comment" : "Backup import: add companion time onto this Mac.",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "叠加"
-          }
-        }
-      }
-    },
-    "Add Time" : {
-      "comment" : "Backup import: add this Mac's companion time to the backup.",
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "叠加时长"
-          }
-        }
-      }
-    },
     "Add a provider in AI Provider." : {
       "localizations" : {
         "zh-Hans" : {
@@ -237,22 +243,35 @@
         }
       }
     },
+    "Add On" : {
+      "comment" : "Backup import: add companion time onto this Mac.",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "叠加"
+          }
+        }
+      }
+    },
+    "Add Time" : {
+      "comment" : "Backup import: add this Mac's companion time to the backup.",
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "叠加时长"
+          }
+        }
+      }
+    },
     "Adding time counts any shared history twice." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "叠加时，两边都已有的那段时间会再算一次。"
-          }
-        }
-      }
-    },
-    "After Tab edits a file" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tab 修改文件之后"
           }
         }
       }
@@ -347,6 +366,16 @@
         }
       }
     },
+    "After Tab edits a file" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab 修改文件之后"
+          }
+        }
+      }
+    },
     "After the agent runs" : {
       "localizations" : {
         "zh-Hans" : {
@@ -427,27 +456,6 @@
         }
       }
     },
-    "Aibo Size" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aibo 尺寸"
-          }
-        }
-      }
-    },
-    "Aibo Update" : {
-      "comment" : "About → Updates: row label for the current app update.",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aibo 更新"
-          }
-        }
-      }
-    },
     "Aibo mainly uses bubbles to show status." : {
       "localizations" : {
         "zh-Hans" : {
@@ -468,12 +476,33 @@
         }
       }
     },
+    "Aibo Size" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aibo 尺寸"
+          }
+        }
+      }
+    },
     "Aibo supports local static images (.png), or Codex-compatible desktop pet formats (spritesheet + pet.json)." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aibo 支持本地静态图片（.png），或兼容 Codex 的桌面宠物格式（spritesheet + pet.json）。"
+          }
+        }
+      }
+    },
+    "Aibo Update" : {
+      "comment" : "About → Updates: row label for the current app update.",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aibo 更新"
           }
         }
       }
@@ -584,6 +613,17 @@
         }
       }
     },
+    "API keys and other private information are not exported." : {
+      "comment" : "Backup page. Small line under Export.",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API Key 等隐私信息不会导出。"
+          }
+        }
+      }
+    },
     "App is not on this Mac" : {
       "localizations" : {
         "zh-Hans" : {
@@ -616,22 +656,22 @@
         }
       }
     },
-    "Are you sure you want to delete %lld aibos?" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "确定要删除这 %lld 个 Aibo 吗？"
-          }
-        }
-      }
-    },
     "Are you sure you want to delete “%@”?" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "确定要删除“%@”吗？"
+          }
+        }
+      }
+    },
+    "Are you sure you want to delete %lld aibos?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确定要删除这 %lld 个 Aibo 吗？"
           }
         }
       }
@@ -739,16 +779,6 @@
         }
       }
     },
-    "Before Tab reads a file" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tab 读取文件之前"
-          }
-        }
-      }
-    },
     "Before a file is read" : {
       "localizations" : {
         "zh-Hans" : {
@@ -825,6 +855,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "压缩上下文之前"
+          }
+        }
+      }
+    },
+    "Before Tab reads a file" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab 读取文件之前"
           }
         }
       }
@@ -1227,26 +1267,6 @@
         }
       }
     },
-    "Couldn't Install Aibo" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法安装 Aibo"
-          }
-        }
-      }
-    },
-    "Couldn't Update Hooks" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法更新 Hook"
-          }
-        }
-      }
-    },
     "Couldn't export the backup." : {
       "localizations" : {
         "zh-Hans" : {
@@ -1263,6 +1283,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法导入备份。"
+          }
+        }
+      }
+    },
+    "Couldn't Install Aibo" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法安装 Aibo"
           }
         }
       }
@@ -1320,6 +1350,16 @@
         }
       }
     },
+    "Couldn't Update Hooks" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法更新 Hook"
+          }
+        }
+      }
+    },
     "Couldn't update Login Items." : {
       "comment" : "General → Startup: registering or removing the login item failed.",
       "localizations" : {
@@ -1327,16 +1367,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法更新登录项。"
-          }
-        }
-      }
-    },
-    "Grok Build does not support approval or prompt-waiting hook events yet." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Grok Build 暂不支持审批或等待提示词等 Hook 事件。"
           }
         }
       }
@@ -1523,6 +1553,17 @@
         }
       }
     },
+    "Download" : {
+      "comment" : "Saves the image from a plugin result.",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载"
+          }
+        }
+      }
+    },
     "Drag Left" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1565,16 +1606,6 @@
         }
       }
     },
-    "Enter PetDex URL or slug to download." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "输入 PetDex URL 或 slug下载"
-          }
-        }
-      }
-    },
     "Enter a PetDex link" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1595,23 +1626,22 @@
         }
       }
     },
+    "Enter PetDex URL or slug to download." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入 PetDex URL 或 slug下载"
+          }
+        }
+      }
+    },
     "Export" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "导出"
-          }
-        }
-      }
-    },
-    "Export Hook Log" : {
-      "comment" : "Backup page. When on, the export also includes the hook log. Off by default.",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "导出 Hook 日志"
           }
         }
       }
@@ -1627,13 +1657,13 @@
         }
       }
     },
-    "Exported %@ · Aibo %@" : {
-      "extractionState" : "stale",
+    "Export Hook Log" : {
+      "comment" : "Backup page. When on, the export also includes the hook log. Off by default.",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "导出时间 %@ · Aibo %@"
+            "value" : "导出 Hook 日志"
           }
         }
       }
@@ -1650,6 +1680,17 @@
         }
       }
     },
+    "Exported %@ · Aibo %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导出时间 %@ · Aibo %@"
+          }
+        }
+      }
+    },
     "Extension Update" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1657,6 +1698,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "扩展更新"
+          }
+        }
+      }
+    },
+    "extension-outcome-completed" : {
+      "comment" : "Badge on a plugin window after a normal result.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completed"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成"
+          }
+        }
+      }
+    },
+    "extension-outcome-failed" : {
+      "comment" : "Badge on a plugin window when the result was not the expected output.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "失败"
+          }
+        }
+      }
+    },
+    "extension-outcome-running" : {
+      "comment" : "Badge on a plugin window while the plugin is working.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Running"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运行中"
+          }
+        }
+      }
+    },
+    "extension-outcome-warning" : {
+      "comment" : "Badge on a plugin window for a warning, including a missing dependency.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warning"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "警告"
           }
         }
       }
@@ -1727,6 +1836,16 @@
         }
       }
     },
+    "Failed to install aibo" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装 Aibo 失败"
+          }
+        }
+      }
+    },
     "Failed to install Antigravity hooks" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1747,16 +1866,6 @@
         }
       }
     },
-    "Failed to install Grok Build hooks" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "安装 Grok Build Hook 失败"
-          }
-        }
-      }
-    },
     "Failed to install DeepSeek plugin" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1767,12 +1876,12 @@
         }
       }
     },
-    "Failed to install aibo" : {
+    "Failed to install Grok Build hooks" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "安装 Aibo 失败"
+            "value" : "安装 Grok Build Hook 失败"
           }
         }
       }
@@ -1840,22 +1949,22 @@
         }
       }
     },
-    "Failed to uninstall Grok Build hooks" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "卸载 Grok Build Hook 失败"
-          }
-        }
-      }
-    },
     "Failed to uninstall DeepSeek plugin" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "卸载 DeepSeek 插件失败"
+          }
+        }
+      }
+    },
+    "Failed to uninstall Grok Build hooks" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卸载 Grok Build Hook 失败"
           }
         }
       }
@@ -1899,6 +2008,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "找不到这个文件"
+          }
+        }
+      }
+    },
+    "File Size" : {
+      "comment" : "Label for the byte size of an image in a plugin result.",
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "体积"
           }
         }
       }
@@ -1973,6 +2094,16 @@
         }
       }
     },
+    "Grok Build does not support approval or prompt-waiting hook events yet." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grok Build 暂不支持审批或等待提示词等 Hook 事件。"
+          }
+        }
+      }
+    },
     "Hello, welcome to Aibo.\nAibo is a desktop pet-style app that displays local Agent hook information and remote Webhook information." : {
       "localizations" : {
         "zh-Hans" : {
@@ -2003,22 +2134,13 @@
         }
       }
     },
-    "Hook Cleanup" : {
+    "Home" : {
+      "comment" : "Returns a plugin window from its result to the input form.",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "清理 Hook"
-          }
-        }
-      }
-    },
-    "Hook Log" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hook 日志"
+            "value" : "首页"
           }
         }
       }
@@ -2033,12 +2155,42 @@
         }
       }
     },
+    "Hook Cleanup" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清理 Hook"
+          }
+        }
+      }
+    },
     "Hook details" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hook 详情"
+          }
+        }
+      }
+    },
+    "Hook Log" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hook 日志"
+          }
+        }
+      }
+    },
+    "https://…/webhook" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://…/webhook"
           }
         }
       }
@@ -2281,6 +2433,16 @@
     "Jumping" : {
       "shouldTranslate" : false
     },
+    "just now" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刚刚"
+          }
+        }
+      }
+    },
     "Keep at Least One Aibo" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2308,6 +2470,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "按键显示"
+          }
+        }
+      }
+    },
+    "keystroke.key.space" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SPACE"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空格"
+          }
+        }
+      }
+    },
+    "keystroke.linger.unit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "s"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "秒"
           }
         }
       }
@@ -2455,22 +2649,22 @@
         }
       }
     },
-    "Local URL" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "本地 URL"
-          }
-        }
-      }
-    },
     "Local Upload" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "本地上传"
+          }
+        }
+      }
+    },
+    "Local URL" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本地 URL"
           }
         }
       }
@@ -2485,6 +2679,16 @@
         }
       }
     },
+    "Max Keys" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最多按键"
+          }
+        }
+      }
+    },
     "MCP tool" : {
       "comment" : "Hook cleanup status for a hook that calls an MCP tool.",
       "extractionState" : "stale",
@@ -2493,16 +2697,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "MCP 工具"
-          }
-        }
-      }
-    },
-    "Max Keys" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最多按键"
           }
         }
       }
@@ -2683,16 +2877,6 @@
         }
       }
     },
-    "No Petdex Aibo" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无 Petdex Aibo"
-          }
-        }
-      }
-    },
     "No extra permissions" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2759,6 +2943,16 @@
         }
       }
     },
+    "No Petdex Aibo" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无 Petdex Aibo"
+          }
+        }
+      }
+    },
     "No plugin provides “%@”." : {
       "localizations" : {
         "zh-Hans" : {
@@ -2820,22 +3014,22 @@
         }
       }
     },
-    "Not Installed on This Mac" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此 Mac 未安装"
-          }
-        }
-      }
-    },
     "Not injected" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "未安装"
+          }
+        }
+      }
+    },
+    "Not Installed on This Mac" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Mac 未安装"
           }
         }
       }
@@ -2861,16 +3055,6 @@
         }
       }
     },
-    "OK" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "OK"
-          }
-        }
-      }
-    },
     "Observe-only Cordis plugin. Writes a marked block into ~/.dsh/cordis.patch.yml (or $DSH_HOME). Restart `dsh` after install. Don’t also `dsh plugin add` the same plugin. Click the bubble to open DSH." : {
       "localizations" : {
         "zh-Hans" : {
@@ -2888,6 +3072,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "关"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
           }
         }
       }
@@ -2967,17 +3161,6 @@
         }
       }
     },
-    "Open Login Items" : {
-      "comment" : "General → Startup: opens System Settings to Login Items.",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "打开登录项"
-          }
-        }
-      }
-    },
     "Open in Window" : {
       "comment" : "Button on a plugin bubble that opens the card in its own window.",
       "extractionState" : "stale",
@@ -2986,6 +3169,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在窗口中打开"
+          }
+        }
+      }
+    },
+    "Open Login Items" : {
+      "comment" : "General → Startup: opens System Settings to Login Items.",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开登录项"
           }
         }
       }
@@ -3043,16 +3237,6 @@
         }
       }
     },
-    "PREVIEW" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "预览"
-          }
-        }
-      }
-    },
     "Paste" : {
       "comment" : "Context menu on a plugin image field. Pastes the clipboard image.",
       "localizations" : {
@@ -3096,22 +3280,22 @@
         }
       }
     },
-    "PetDex URL or slug" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PetDex URL 或 slug"
-          }
-        }
-      }
-    },
     "Petdex API error" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Petdex API 错误"
+          }
+        }
+      }
+    },
+    "PetDex URL or slug" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PetDex URL 或 slug"
           }
         }
       }
@@ -3126,22 +3310,22 @@
         }
       }
     },
-    "Plugin Settings" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "插件设置"
-          }
-        }
-      }
-    },
     "Plugin failed" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "插件运行失败"
+          }
+        }
+      }
+    },
+    "Plugin Settings" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "插件设置"
           }
         }
       }
@@ -3199,6 +3383,23 @@
         }
       }
     },
+    "position.down" : {
+      "comment" : "General → Bubble → Position: bubble below aibo. Not webhook connectivity Down.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Down"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下"
+          }
+        }
+      }
+    },
     "Preferences" : {
       "comment" : "Backup import preview section.",
       "localizations" : {
@@ -3211,6 +3412,16 @@
       }
     },
     "Preview" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预览"
+          }
+        }
+      }
+    },
+    "PREVIEW" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -3363,6 +3574,18 @@
         }
       }
     },
+    "Remove “%@” from %@?" : {
+      "comment" : "First argument is the app or file name. Second is Cursor or Codex.",
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要从 %2$@ 移除“%1$@”吗？"
+          }
+        }
+      }
+    },
     "Remove %@" : {
       "comment" : "Accessibility label. Argument is the app or file name.",
       "extractionState" : "stale",
@@ -3381,18 +3604,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "移除 Hook"
-          }
-        }
-      }
-    },
-    "Remove “%@” from %@?" : {
-      "comment" : "First argument is the app or file name. Second is Cursor or Codex.",
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要从 %2$@ 移除“%1$@”吗？"
           }
         }
       }
@@ -3417,6 +3628,17 @@
         }
       }
     },
+    "Replace this Mac’s companion time with the backup." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用备份里的账本换掉这台 Mac 的陪伴时长。"
+          }
+        }
+      }
+    },
     "Replace Time" : {
       "comment" : "Backup import: use the backup's companion time instead of this Mac's.",
       "extractionState" : "stale",
@@ -3425,17 +3647,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "覆盖时长"
-          }
-        }
-      }
-    },
-    "Replace this Mac’s companion time with the backup." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "用备份里的账本换掉这台 Mac 的陪伴时长。"
           }
         }
       }
@@ -3477,6 +3688,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "恢复默认设置"
+          }
+        }
+      }
+    },
+    "Resolution" : {
+      "comment" : "Label for the pixel size of an image in a plugin result.",
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分辨率"
           }
         }
       }
@@ -3935,6 +4158,18 @@
         }
       }
     },
+    "The base64 couldn't be decoded. Check that it wasn't cut off." : {
+      "comment" : "Plugin result when image base64 is invalid or truncated.",
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "base64 无法解码。确认没有被截断，再试一次。"
+          }
+        }
+      }
+    },
     "The hooks file couldn't be saved. Nothing was changed." : {
       "localizations" : {
         "zh-Hans" : {
@@ -4017,12 +4252,35 @@
         }
       }
     },
+    "This doesn't look like an image. An octet-stream has to be a common image file." : {
+      "comment" : "Plugin result when a data URI is not a recognized image.",
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "认不出图片。octet-stream 需要是常见图片的文件内容。"
+          }
+        }
+      }
+    },
     "This file isn’t a supported image or Petdex pack" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "该文件不是受支持的图片或 Petdex 资源包"
+          }
+        }
+      }
+    },
+    "This format can't be previewed. You can still download it." : {
+      "comment" : "Shown in place of a thumbnail when the image bytes cannot be drawn.",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这种格式无法预览，仍可下载。"
           }
         }
       }
@@ -4044,6 +4302,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "这张图片太大了。"
+          }
+        }
+      }
+    },
+    "This isn't a data URI. Paste something that starts with data:." : {
+      "comment" : "Plugin result when the pasted text is not a data URI.",
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这不是 Data URI。请贴以 data: 开头的内容。"
           }
         }
       }
@@ -4158,22 +4428,22 @@
         }
       }
     },
-    "Tunnel URL" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tunnel URL"
-          }
-        }
-      }
-    },
     "Tunnel is down, take a look!" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tunnel 已断开，快去查看！"
+          }
+        }
+      }
+    },
+    "Tunnel URL" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunnel URL"
           }
         }
       }
@@ -4194,16 +4464,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "要开启“%@”吗？"
-          }
-        }
-      }
-    },
-    "URL Scheme" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "URL 方案"
           }
         }
       }
@@ -4301,12 +4561,12 @@
         }
       }
     },
-    "Use Default" : {
+    "URL Scheme" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用默认"
+            "value" : "URL 方案"
           }
         }
       }
@@ -4333,12 +4593,33 @@
         }
       }
     },
+    "Use Default" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用默认"
+          }
+        }
+      }
+    },
     "Used By" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "被依赖"
+          }
+        }
+      }
+    },
+    "v%@ New" : {
+      "comment" : "About → Updates: pending version badge.",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "v%@ 新版本"
           }
         }
       }
@@ -4516,194 +4797,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "还原备份数据，会先确认"
-          }
-        }
-      }
-    },
-    "extension-outcome-completed" : {
-      "comment" : "Badge on a plugin window after a normal result.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Completed"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已完成"
-          }
-        }
-      }
-    },
-    "extension-outcome-failed" : {
-      "comment" : "Badge on a plugin window when the result was not the expected output.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Failed"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "失败"
-          }
-        }
-      }
-    },
-    "extension-outcome-running" : {
-      "comment" : "Badge on a plugin window while the plugin is working.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Running"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "运行中"
-          }
-        }
-      }
-    },
-    "extension-outcome-warning" : {
-      "comment" : "Badge on a plugin window for a warning, including a missing dependency.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Warning"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "警告"
-          }
-        }
-      }
-    },
-    "https://…/webhook" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "https://…/webhook"
-          }
-        }
-      }
-    },
-    "just now" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "刚刚"
-          }
-        }
-      }
-    },
-    "keystroke.key.space" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SPACE"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "空格"
-          }
-        }
-      }
-    },
-    "keystroke.linger.unit" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "s"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "秒"
-          }
-        }
-      }
-    },
-    "position.down" : {
-      "comment" : "General → Bubble → Position: bubble below aibo. Not webhook connectivity Down.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Down"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "下"
-          }
-        }
-      }
-    },
-    "v%@ New" : {
-      "comment" : "About → Updates: pending version badge.",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "v%@ 新版本"
-          }
-        }
-      }
-    },
-    "—" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "—"
-          }
-        }
-      }
-    },
-    "“%@” is already in your library. Choose a different name to install this aibo." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@”已存在。请选择其他名称以安装此 Aibo。"
-          }
-        }
-      }
-    },
-    "“%@” is already in your library. Choose a different name." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@”已存在。请选择其他名称。"
-          }
-        }
-      }
-    },
-    "“%@” was not found on Petdex" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 Petdex 上未找到“%@”"
           }
         }
       }

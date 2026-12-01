@@ -29,6 +29,8 @@ enum ExtensionBubbleMetrics {
     static let textGroupPadding: CGFloat = 10
     static let imageTile: CGFloat = 52
     static let imageRowHeight: CGFloat = 76
+    /// Cap for a decoded picture in the result window. The file itself is not shown at native size.
+    static let imagePreviewHeight: CGFloat = 140
     static let buttonRowHeight: CGFloat = 32
     static let separatorHeight: CGFloat = 1
 
@@ -131,6 +133,18 @@ enum ExtensionBubbleMetrics {
 
     static func statusHeight(text: String) -> CGFloat {
         statusCardHeight(text: text)
+    }
+
+    /// Starting height: header, image well, one caption line, and the button row.
+    static var imageResultHeight: CGFloat {
+        formPadding * 2
+            + pluginHeaderHeight
+            + pluginHeaderSpacing
+            + imagePreviewHeight
+            + pluginHeaderSpacing
+            + labelLineHeight
+            + pluginHeaderSpacing
+            + buttonRowHeight
     }
 
     static let runningWellPadding: CGFloat = 8
@@ -249,8 +263,22 @@ struct ExtensionBubbleColumn: View {
                     message: message
                 )
             }
-        case .result(let summary, _):
-            outcomeCard(session, kind: .completed, text: summary, copiesIssue: false)
+        case .result(let summary, _, let image):
+            if let image {
+                windowCard {
+                    ExtensionImageOutcomeCard(
+                        name: session.pluginName,
+                        directory: pluginDirectory(session),
+                        icon: pluginIcon(session),
+                        image: image,
+                        onCopy: { center.copyResult(windowID: windowID) },
+                        onDownload: { center.downloadResult(windowID: windowID) },
+                        onHome: { center.returnToPrompt(windowID: windowID) }
+                    )
+                }
+            } else {
+                outcomeCard(session, kind: .completed, text: summary, copiesIssue: false, showsHome: true)
+            }
         case .failed(let message, _):
             outcomeCard(session, kind: .failed, text: message, copiesIssue: true)
         case .notice(let summary, _):
@@ -278,7 +306,8 @@ struct ExtensionBubbleColumn: View {
         _ session: ExtensionPromptSession,
         kind: ExtensionOutcomeKind,
         text: String,
-        copiesIssue: Bool
+        copiesIssue: Bool,
+        showsHome: Bool = false
     ) -> some View {
         windowCard {
             ExtensionOutcomeCard(
@@ -288,8 +317,10 @@ struct ExtensionBubbleColumn: View {
                 kind: kind,
                 text: text,
                 copiesIssue: copiesIssue,
+                showsHome: showsHome,
                 onCopy: { center.copyResult(windowID: windowID) },
-                onClose: { center.closeWindow(id: windowID) }
+                onClose: { center.closeWindow(id: windowID) },
+                onHome: { center.returnToPrompt(windowID: windowID) }
             )
         }
     }
@@ -429,16 +460,60 @@ private struct ExtensionPromptActions: View {
     var onClose: () -> Void
 
     var body: some View {
-        HStack(spacing: 8) {
+        ExtensionWindowActionBar {
             Button(String(localized: "Confirm"), action: onConfirm)
                 .buttonStyle(.borderedProminent)
                 .disabled(!session.canConfirm)
             Button(String(localized: "Close"), action: onClose)
                 .buttonStyle(.bordered)
         }
-        .controlSize(.extraLarge)
         .font(.system(size: ExtensionBubbleMetrics.fieldFontSize))
-        .frame(maxWidth: .infinity, minHeight: ExtensionBubbleMetrics.buttonRowHeight, maxHeight: ExtensionBubbleMetrics.buttonRowHeight, alignment: .leading)
+    }
+}
+
+/// Bottom row of a plugin window. Actions sit on the right. The left stays empty
+/// until a finished result, which puts a home button there.
+struct ExtensionWindowActionBar<Actions: View>: View {
+    var showsHome = false
+    var onHome: () -> Void = {}
+    @ViewBuilder var actions: () -> Actions
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if showsHome {
+                ExtensionHomeButton(action: onHome)
+            }
+            Spacer(minLength: 8)
+            actions()
+        }
+        .controlSize(.extraLarge)
+        .frame(
+            maxWidth: .infinity,
+            minHeight: ExtensionBubbleMetrics.buttonRowHeight,
+            maxHeight: ExtensionBubbleMetrics.buttonRowHeight
+        )
+    }
+}
+
+struct ExtensionHomeButton: View {
+    var action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "house")
+                .font(.system(size: 13, weight: .medium))
+        }
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.circle)
+        .help(label)
+        .accessibilityLabel(Text(label))
+    }
+
+    private var label: String {
+        String(
+            localized: "Home",
+            comment: "Returns a plugin window from its result to the input form."
+        )
     }
 }
 
@@ -474,7 +549,6 @@ private struct ExtensionPromptPlate: View {
         case .text:
             ExtensionPromptTextRow(
                 title: control.title,
-                showsWell: controls.count == 1,
                 text: stringBinding(control.key, multiline: true)
             )
         case .line:
@@ -573,8 +647,6 @@ private struct ExtensionPluginHeader: View {
 
 private struct ExtensionPromptTextRow: View {
     var title: String
-    /// Alone on its plate the well marks the field. Grouped with other rows, the plate fill is enough.
-    var showsWell: Bool
     @Binding var text: String
 
     @Environment(\.extensionTextWellHeight) private var textWellOverride
@@ -590,27 +662,17 @@ private struct ExtensionPromptTextRow: View {
                 .foregroundStyle(.primary)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, minHeight: ExtensionBubbleMetrics.labelLineHeight, maxHeight: ExtensionBubbleMetrics.labelLineHeight, alignment: .leading)
-            ExtensionPromptField(text: $text, multiline: true, inset: showsWell)
-                .padding(showsWell ? 6 : 0)
+            ExtensionPromptField(text: $text, multiline: true, inset: false)
                 .frame(
                     maxWidth: .infinity,
                     minHeight: wellHeight,
                     maxHeight: wellHeight,
                     alignment: .topLeading
                 )
-                .background { well }
                 .accessibilityLabel(title)
         }
         .padding(ExtensionBubbleMetrics.textGroupPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    @ViewBuilder
-    private var well: some View {
-        if showsWell {
-            RoundedRectangle(cornerRadius: ExtensionBubbleMetrics.inputCornerRadius, style: .continuous)
-                .fill(Color(nsColor: .secondarySystemFill))
-        }
     }
 }
 

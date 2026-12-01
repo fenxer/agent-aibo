@@ -8,7 +8,7 @@ import Testing
     #expect(catalog.apiVersion == 1)
     #expect(catalog.repository == "fenxer/agent-aibo")
     #expect(catalog.ref == "main")
-    #expect(catalog.listed.map(\.id) == ["dev.aibo.ai-provider", "dev.aibo.translate", "dev.aibo.alt-text"])
+    #expect(catalog.listed.map(\.id) == ["dev.aibo.ai-provider", "dev.aibo.translate", "dev.aibo.alt-text", "dev.aibo.data-uri"])
     let translate = try #require(catalog.listed.first { $0.id == "dev.aibo.translate" })
     #expect(translate.path == "Extensions/dev.aibo.translate")
     #expect(translate.compatibilityAibo == ">=1.1.0")
@@ -23,6 +23,12 @@ import Testing
     #expect(altText.displayCopy(preferredLanguage: "zh-Hans").name == "替代文本")
     #expect(altText.displayCopy(preferredLanguage: "en").name == "Alt Text")
     #expect(altText.icon.symbol == "photo.on.rectangle.angled.fill")
+    let dataURI = try #require(catalog.listed.first { $0.id == "dev.aibo.data-uri" })
+    #expect(dataURI.path == "Extensions/dev.aibo.data-uri")
+    #expect(dataURI.slug == "data-uri")
+    #expect(dataURI.capabilities.isEmpty)
+    #expect(dataURI.displayCopy(preferredLanguage: "zh-Hans").name == "Data URI 图片")
+    #expect(dataURI.displayCopy(preferredLanguage: "en").name == "Data URI Image")
 }
 
 @Test func extensionCatalogResolvesLocalRepositoryRoot() {

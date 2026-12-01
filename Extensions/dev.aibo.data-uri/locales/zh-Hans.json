@@ -1,0 +1,8 @@
+{
+  "name": "Data URI 图片",
+  "description": "把 data:image 或 application/octet-stream 的 base64 转成图片，查看缩略图、分辨率和体积，并复制或下载。",
+  "io.inputs.uri": "Data URI",
+  "io.outputs.image": "图片",
+  "prompt.uri.title": "Data URI",
+  "status.running": "正在读取图片…"
+}

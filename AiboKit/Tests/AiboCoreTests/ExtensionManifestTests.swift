@@ -63,6 +63,19 @@ import Testing
     #expect(manifest.icon.symbolHex(dark: false) == "#FFFFFF")
 }
 
+@Test func extensionManifestDecodesDataURIImage() throws {
+    let url = repositoryRoot()
+        .appendingPathComponent("Extensions/dev.aibo.data-uri/manifest.json")
+    let manifest = try JSONDecoder().decode(ExtensionManifest.self, from: Data(contentsOf: url))
+    #expect(ExtensionManifestValidator.validate(manifest) == nil)
+    #expect(manifest.slug == "data-uri")
+    #expect(manifest.hasManualTrigger)
+    #expect(manifest.requiredCapabilities.isEmpty)
+    #expect(manifest.prompt?.properties["uri"]?.control == "text")
+    #expect(manifest.prompt?.required == ["uri"])
+    #expect(manifest.io.outputs.map(\.kind) == ["image"])
+}
+
 @Test func extensionPromptSectionsGroupFields() throws {
     let json = """
     {
@@ -208,6 +221,35 @@ import Testing
     #expect(completion.output["text"]?.stringValue == "hello")
     #expect(completion.content.first?.outcome == .success)
     #expect(completion.content.first?.actions.first?.copyText == "hello")
+    #expect(completion.content.first?.image == ExtensionBubbleImagePayload.none)
+
+    let png = Data([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).base64EncodedString()
+    let image = """
+    {"resultType":"complete","content":[{"type":"bubble","summary":"Image","image":{"mime":"image/png","extension":"png","label":"PNG","data":"\(png)"}}]}
+    """
+    let imageRound = try ExtensionRoundCodec.decode(Data(image.utf8))
+    guard case .complete(let imageCompletion) = imageRound else {
+        Issue.record("expected image bubble")
+        return
+    }
+    guard case .ready(let ready) = imageCompletion.content.first?.image else {
+        Issue.record("expected image bytes")
+        return
+    }
+    #expect(ready.mime == "image/png")
+    #expect(ready.fileExtension == "png")
+    #expect(ready.label == "PNG")
+    #expect(ready.bytes == Data([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+
+    let rejected = """
+    {"resultType":"complete","content":[{"type":"bubble","summary":"Image","image":{"mime":"image/png","data":"@@@"}}]}
+    """
+    let rejectedRound = try ExtensionRoundCodec.decode(Data(rejected.utf8))
+    guard case .complete(let rejectedCompletion) = rejectedRound else {
+        Issue.record("expected rejected image bubble")
+        return
+    }
+    #expect(rejectedCompletion.content.first?.image == .rejected(tooLarge: false))
 
     let failed = """
     {"resultType":"complete","content":[{"type":"bubble","outcome":"failure","summary":"{\\"error\\":\\"bad model\\"}"}]}

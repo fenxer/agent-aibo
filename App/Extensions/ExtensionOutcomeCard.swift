@@ -1,5 +1,6 @@
 import AiboCore
 import AppKit
+import ImageIO
 import SwiftUI
 
 enum ExtensionOutcomeKind: Equatable {
@@ -113,8 +114,10 @@ struct ExtensionOutcomeCard: View {
     var kind: ExtensionOutcomeKind
     var text: String
     var copiesIssue: Bool
+    var showsHome = false
     var onCopy: () -> Void
     var onClose: () -> Void
+    var onHome: () -> Void = {}
 
     var body: some View {
         VStack(alignment: .leading, spacing: ExtensionBubbleMetrics.pluginHeaderSpacing) {
@@ -137,7 +140,13 @@ struct ExtensionOutcomeCard: View {
                             )
                         )
                     )
-                ExtensionOutcomeActions(copiesIssue: copiesIssue, onCopy: onCopy, onClose: onClose)
+                ExtensionOutcomeActions(
+                    copiesIssue: copiesIssue,
+                    showsHome: showsHome,
+                    onCopy: onCopy,
+                    onClose: onClose,
+                    onHome: onHome
+                )
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -267,13 +276,149 @@ private struct ExtensionOutcomeBody: View {
     }
 }
 
-private struct ExtensionOutcomeActions: View {
-    var copiesIssue: Bool
+struct ExtensionImageOutcomeCard: View {
+    var name: String
+    var directory: URL?
+    var icon: ExtensionIcon
+    var image: ExtensionPromptImage
     var onCopy: () -> Void
-    var onClose: () -> Void
+    var onDownload: () -> Void
+    var onHome: () -> Void
 
     var body: some View {
-        HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: ExtensionBubbleMetrics.pluginHeaderSpacing) {
+            ExtensionOutcomeHeader(name: name, directory: directory, icon: icon, kind: .completed)
+            preview
+                .layoutPriority(1)
+            Text(caption)
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            ExtensionWindowActionBar(showsHome: true, onHome: onHome) {
+                Button(String(localized: "Copy"), action: onCopy)
+                    .buttonStyle(.borderedProminent)
+                Button(String(localized: "Download"), action: onDownload)
+                    .buttonStyle(.bordered)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var preview: some View {
+        Color.clear
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .frame(minHeight: 72)
+            .overlay {
+                GeometryReader { geo in
+                    let fitted = fittedSize(in: geo.size)
+                    ZStack {
+                        if let thumbnail = image.thumbnail {
+                            Image(nsImage: thumbnail)
+                                .resizable()
+                                .interpolation(.high)
+                                .frame(width: fitted.width, height: fitted.height)
+                                .accessibilityLabel(caption)
+                        } else {
+                            Text(String(localized: "This format can't be previewed. You can still download it."))
+                                .font(.system(size: 13))
+                                .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.center)
+                                .padding(ExtensionBubbleMetrics.runningWellPadding)
+                        }
+                    }
+                    .frame(width: geo.size.width, height: geo.size.height)
+                }
+            }
+            .background {
+                ExtensionWindowContentFill(
+                    topRadius: ExtensionBubbleMetrics.groupCornerRadius,
+                    color: Color(nsColor: .secondarySystemFill)
+                )
+            }
+    }
+
+    /// Original pixel size when it fits. Otherwise the largest proportional size inside the well.
+    private func fittedSize(in container: CGSize) -> CGSize {
+        let inset = ExtensionBubbleMetrics.runningWellPadding
+        let available = CGSize(
+            width: max(1, container.width - inset * 2),
+            height: max(1, container.height - inset * 2)
+        )
+        let natural: CGSize
+        if image.pixelWidth > 0, image.pixelHeight > 0 {
+            natural = CGSize(width: CGFloat(image.pixelWidth), height: CGFloat(image.pixelHeight))
+        } else if let thumbnail = image.thumbnail, thumbnail.size.width > 0, thumbnail.size.height > 0 {
+            natural = thumbnail.size
+        } else {
+            return available
+        }
+        let scale = min(1, available.width / natural.width, available.height / natural.height)
+        return CGSize(width: floor(natural.width * scale), height: floor(natural.height * scale))
+    }
+
+    private var caption: String {
+        var parts = [image.label]
+        if image.pixelWidth > 0, image.pixelHeight > 0 {
+            parts.append("\(image.pixelWidth) × \(image.pixelHeight)")
+        }
+        parts.append(fileSize)
+        return parts.joined(separator: " · ")
+    }
+
+    private var fileSize: String {
+        let formatter = ByteCountFormatter()
+        formatter.countStyle = .file
+        return formatter.string(fromByteCount: Int64(image.bytes.count))
+    }
+}
+
+enum ExtensionImageMeasurement {
+    struct Result {
+        var pixelWidth: Int
+        var pixelHeight: Int
+        var thumbnail: NSImage?
+    }
+
+    static func measure(_ data: Data) -> Result {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else {
+            return Result(pixelWidth: 0, pixelHeight: 0, thumbnail: nil)
+        }
+        var width = 0
+        var height = 0
+        if let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any] {
+            width = (properties[kCGImagePropertyPixelWidth] as? NSNumber)?.intValue ?? 0
+            height = (properties[kCGImagePropertyPixelHeight] as? NSNumber)?.intValue ?? 0
+            let orientation = (properties[kCGImagePropertyOrientation] as? NSNumber)?.intValue ?? 1
+            if (5...8).contains(orientation) {
+                swap(&width, &height)
+            }
+        }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: 640,
+        ]
+        let thumbnail: NSImage?
+        if let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) {
+            thumbnail = NSImage(cgImage: cgImage, size: NSSize(width: cgImage.width, height: cgImage.height))
+        } else {
+            thumbnail = nil
+        }
+        return Result(pixelWidth: width, pixelHeight: height, thumbnail: thumbnail)
+    }
+}
+
+private struct ExtensionOutcomeActions: View {
+    var copiesIssue: Bool
+    var showsHome = false
+    var onCopy: () -> Void
+    var onClose: () -> Void
+    var onHome: () -> Void = {}
+
+    var body: some View {
+        ExtensionWindowActionBar(showsHome: showsHome, onHome: onHome) {
             if copiesIssue {
                 Button("Copy Issue", action: onCopy)
                     .buttonStyle(.borderedProminent)
@@ -284,8 +429,6 @@ private struct ExtensionOutcomeActions: View {
             Button("Close", action: onClose)
                 .buttonStyle(.bordered)
         }
-        .controlSize(.extraLarge)
-        .frame(height: ExtensionBubbleMetrics.buttonRowHeight, alignment: .leading)
     }
 }
 

@@ -302,6 +302,10 @@ final class ExtensionBubbleWindowController {
 
     private init() {}
 
+    func window(for windowID: UUID) -> NSWindow? {
+        instances[windowID]?.window
+    }
+
     func present(windowID: UUID) {
         guard let presentation = ExtensionCenter.shared.presentation(for: windowID) else { return }
         let targetFrameName = frameAutosaveName(for: presentation)
@@ -512,7 +516,10 @@ final class ExtensionBubbleWindowController {
                 return max(minimum, ExtensionBubbleMetrics.promptHeight(kinds: session.groupKinds) + 4)
             case .running(let message):
                 return max(minimum, ExtensionBubbleMetrics.runningCardHeight(text: message) + 4)
-            case .result(let summary, _):
+            case .result(let summary, _, let image):
+                if image != nil {
+                    return max(minimum, ExtensionBubbleMetrics.imageResultHeight + 38)
+                }
                 return max(minimum, ExtensionBubbleMetrics.statusHeight(text: summary) + 38)
             case .failed(let message, _):
                 return max(minimum, ExtensionBubbleMetrics.statusHeight(text: message) + 38)

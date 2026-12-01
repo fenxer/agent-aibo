@@ -2,7 +2,7 @@
   "apiVersion": 1,
   "repository": "fenxer/agent-aibo",
   "ref": "main",
-  "updated": "2026-10-13",
+  "updated": "2026-12-01",
   "revoked": [],
   "extensions": [
     {
@@ -86,6 +86,34 @@
       "provides": [],
       "capabilities": ["llm"],
       "path": "Extensions/dev.aibo.alt-text"
+    },
+    {
+      "id": "dev.aibo.data-uri",
+      "slug": "data-uri",
+      "name": "Data URI Image",
+      "description": "Turn a data:image or octet-stream URI into an image you can preview, copy, and download.",
+      "author": "aibo",
+      "icon": {
+        "symbol": "photo.fill",
+        "background": "#3A6EA5",
+        "symbolColor": "#FFFFFF"
+      },
+      "locales": {
+        "en": {
+          "name": "Data URI Image",
+          "description": "Turn a data:image or octet-stream URI into an image you can preview, copy, and download."
+        },
+        "zh-Hans": {
+          "name": "Data URI 图片",
+          "description": "把 data:image 或 application/octet-stream 的 base64 转成图片，查看缩略图、分辨率和体积，并复制或下载。"
+        }
+      },
+      "version": "1.0.0",
+      "extensionApiVersion": 1,
+      "compatibility": { "aibo": ">=1.1.0" },
+      "provides": [],
+      "capabilities": [],
+      "path": "Extensions/dev.aibo.data-uri"
     }
   ]
 }

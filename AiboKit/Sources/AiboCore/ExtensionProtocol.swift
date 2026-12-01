@@ -29,22 +29,47 @@ public enum ExtensionBubbleOutcome: String, Sendable, Equatable {
     case warning
 }
 
+/// Image bytes a plugin already converted. The host measures and draws them.
+public struct ExtensionBubbleImage: Sendable, Equatable {
+    public var mime: String
+    public var fileExtension: String
+    public var label: String
+    public var bytes: Data
+
+    public init(mime: String, fileExtension: String, label: String, bytes: Data) {
+        self.mime = mime
+        self.fileExtension = fileExtension
+        self.label = label
+        self.bytes = bytes
+    }
+}
+
+public enum ExtensionBubbleImagePayload: Sendable, Equatable {
+    case none
+    case ready(ExtensionBubbleImage)
+    /// The bubble named an image, but the bytes were missing, undecodable, or over the size cap.
+    case rejected(tooLarge: Bool)
+}
+
 public struct ExtensionBubbleContent: Sendable, Equatable {
     public var outcome: ExtensionBubbleOutcome
     public var status: String?
     public var summary: String
     public var actions: [ExtensionBubbleAction]
+    public var image: ExtensionBubbleImagePayload
 
     public init(
         outcome: ExtensionBubbleOutcome = .success,
         status: String? = nil,
         summary: String,
-        actions: [ExtensionBubbleAction] = []
+        actions: [ExtensionBubbleAction] = [],
+        image: ExtensionBubbleImagePayload = .none
     ) {
         self.outcome = outcome
         self.status = status
         self.summary = summary
         self.actions = actions
+        self.image = image
     }
 }
 
@@ -112,7 +137,8 @@ public enum ExtensionRoundCodec {
                         outcome: outcome(from: object["outcome"]?.stringValue),
                         status: object["status"]?.stringValue,
                         summary: summary,
-                        actions: actions(from: object["actions"])
+                        actions: actions(from: object["actions"]),
+                        image: imagePayload(from: object)
                     )
                 )
             }
@@ -126,6 +152,38 @@ public enum ExtensionRoundCodec {
     private static func outcome(from raw: String?) -> ExtensionBubbleOutcome {
         guard let raw, !raw.isEmpty else { return .success }
         return ExtensionBubbleOutcome(rawValue: raw) ?? .failure
+    }
+
+    /// Plugins send the converted file as base64. This only unpacks that transport.
+    private static let imageByteLimit = 8 * 1024 * 1024
+
+    private static func imagePayload(from bubble: [String: ExtensionValue]) -> ExtensionBubbleImagePayload {
+        guard let image = bubble["image"]?.objectValue else { return .none }
+        guard let mime = image["mime"]?.stringValue, mime.hasPrefix("image/"),
+              let encoded = image["data"]?.stringValue
+        else { return .rejected(tooLarge: false) }
+        if encoded.utf8.count > imageByteLimit / 3 * 4 + 8 {
+            return .rejected(tooLarge: true)
+        }
+        guard let bytes = Data(base64Encoded: encoded), !bytes.isEmpty else {
+            return .rejected(tooLarge: false)
+        }
+        if bytes.count > imageByteLimit { return .rejected(tooLarge: true) }
+        let label = image["label"]?.stringValue?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return .ready(
+            ExtensionBubbleImage(
+                mime: mime,
+                fileExtension: sanitizedExtension(image["extension"]?.stringValue),
+                label: label?.isEmpty == false ? label! : mime,
+                bytes: bytes
+            )
+        )
+    }
+
+    private static func sanitizedExtension(_ raw: String?) -> String {
+        let cleaned = (raw ?? "").lowercased().filter { $0.isLetter || $0.isNumber }
+        if cleaned.isEmpty || cleaned.count > 8 { return "img" }
+        return cleaned
     }
 
     private static func actions(from value: ExtensionValue?) -> [ExtensionBubbleAction] {

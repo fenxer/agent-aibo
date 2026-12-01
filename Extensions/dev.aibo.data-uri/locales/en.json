@@ -1,0 +1,8 @@
+{
+  "name": "Data URI Image",
+  "description": "Turn a data:image or octet-stream URI into an image you can preview, copy, and download.",
+  "io.inputs.uri": "Data URI",
+  "io.outputs.image": "Image",
+  "prompt.uri.title": "Data URI",
+  "status.running": "Reading the image…"
+}

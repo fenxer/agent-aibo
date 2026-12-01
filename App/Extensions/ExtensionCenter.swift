@@ -65,7 +65,7 @@ final class ExtensionPromptSession {
         case editing
         /// `message` is the plugin's `status.running` line, or the host fallback.
         case running(message: String)
-        case result(summary: String, copyText: String?)
+        case result(summary: String, copyText: String?, image: ExtensionPromptImage?)
         case failed(message: String, copyText: String)
         /// Plugin-declared warning that is not a missing dependency.
         case notice(summary: String, copyText: String)
@@ -149,6 +149,74 @@ final class ExtensionPromptSession {
         guard let url = ExtensionClipboardImage.fileURL() else { return false }
         values[key] = url.path
         return true
+    }
+
+    /// Clears what the user typed, pasted, or picked. Menus, radios, and switches stay.
+    func clearEnteredFields() {
+        let controls = groups.flatMap(\.controls)
+        let imagePaths = controls.compactMap { control -> String? in
+            guard control.kind == .image else { return nil }
+            return values[control.key]
+        }
+        ExtensionClipboardImage.cleanupTemporaryFiles(in: imagePaths)
+        for control in controls {
+            switch control.kind {
+            case .text, .line, .image:
+                values[control.key] = ""
+            case .menu, .radio, .toggle:
+                break
+            }
+        }
+    }
+}
+
+/// Image a plugin asked the result window to show. `thumbnail` is a downscaled
+/// preview; `bytes` stays the original file for copy and download.
+struct ExtensionPromptImage: Equatable {
+    var mime: String
+    var bytes: Data
+    var fileExtension: String
+    var label: String
+    var pixelWidth: Int
+    var pixelHeight: Int
+    var thumbnail: NSImage?
+
+    var contentType: UTType {
+        switch mime {
+        case "image/png": .png
+        case "image/jpeg": .jpeg
+        case "image/gif": .gif
+        case "image/tiff": .tiff
+        case "image/bmp": .bmp
+        case "image/heic": .heic
+        case "image/svg+xml": .svg
+        case "image/webp": UTType("org.webmproject.webp") ?? .data
+        case "image/avif": UTType("public.avif") ?? .data
+        case "image/x-icon": UTType("com.microsoft.ico") ?? .data
+        case "image/jxl": UTType("public.jpeg-xl") ?? .data
+        default: .data
+        }
+    }
+
+    var pasteboardType: NSPasteboard.PasteboardType? {
+        switch mime {
+        case "image/png": .png
+        case "image/jpeg": NSPasteboard.PasteboardType("public.jpeg")
+        case "image/gif": NSPasteboard.PasteboardType("com.compuserve.gif")
+        case "image/tiff": .tiff
+        case "image/bmp": NSPasteboard.PasteboardType("com.microsoft.bmp")
+        case "image/svg+xml": NSPasteboard.PasteboardType("public.svg-image")
+        default: nil
+        }
+    }
+
+    static func == (lhs: ExtensionPromptImage, rhs: ExtensionPromptImage) -> Bool {
+        lhs.mime == rhs.mime
+            && lhs.bytes == rhs.bytes
+            && lhs.fileExtension == rhs.fileExtension
+            && lhs.label == rhs.label
+            && lhs.pixelWidth == rhs.pixelWidth
+            && lhs.pixelHeight == rhs.pixelHeight
     }
 }
 
@@ -622,6 +690,15 @@ final class ExtensionCenter {
         beginManualPrompt(id: id, fileURL: choice.fileURL, replacingWindowID: windowID)
     }
 
+    /// Result back to the same input form, so the plugin can be run again.
+    func returnToPrompt(windowID: UUID) {
+        guard let session = presentations[windowID]?.session else { return }
+        guard case .result = session.phase else { return }
+        session.clearEnteredFields()
+        session.phase = .editing
+        ExtensionBubbleWindowController.shared.syncNaturalHeightIfUnpositioned(windowID: windowID)
+    }
+
     func confirmPrompt(windowID: UUID) {
         guard let session = presentations[windowID]?.session,
               case .editing = session.phase
@@ -663,13 +740,37 @@ final class ExtensionCenter {
     }
 
     func copyResult(windowID: UUID) {
-        guard let session = presentations[windowID]?.session,
-              let text = copyPayload(for: session),
-              !text.isEmpty
-        else { return }
+        guard let session = presentations[windowID]?.session else { return }
+        if case .result(_, _, let image?) = session.phase {
+            copyImage(image)
+            return
+        }
+        guard let text = copyPayload(for: session), !text.isEmpty else { return }
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.setString(text, forType: .string)
+    }
+
+    func downloadResult(windowID: UUID) {
+        guard let session = presentations[windowID]?.session,
+              case .result(_, _, let image?) = session.phase
+        else { return }
+        let bytes = image.bytes
+        let panel = NSSavePanel()
+        panel.canCreateDirectories = true
+        panel.isExtensionHidden = false
+        panel.allowsOtherFileTypes = false
+        panel.allowedContentTypes = [image.contentType]
+        panel.nameFieldStringValue = "image.\(image.fileExtension)"
+        let write: (NSApplication.ModalResponse) -> Void = { response in
+            guard response == .OK, let url = panel.url else { return }
+            try? bytes.write(to: url, options: .atomic)
+        }
+        if let window = ExtensionBubbleWindowController.shared.window(for: windowID) {
+            panel.beginSheetModal(for: window, completionHandler: write)
+        } else {
+            panel.begin(completionHandler: write)
+        }
     }
 
     func closeWindow(id windowID: UUID) {
@@ -713,13 +814,51 @@ final class ExtensionCenter {
             session.phase = .running(message: runningStatus(for: pluginID))
         } else {
             let summary = "The world is so big."
-            session.phase = .result(summary: summary, copyText: summary)
+            session.phase = .result(summary: summary, copyText: summary, image: nil)
         }
         let windowID = UUID()
         presentations[windowID] = ExtensionWindowPresentation(id: windowID, content: .session(session))
         ExtensionBubbleWindowController.shared.present(windowID: windowID)
     }
     #endif
+
+    private func presentImage(
+        _ image: ExtensionBubbleImage,
+        summary: String,
+        copyText: String?,
+        into session: ExtensionPromptSession
+    ) {
+        let measured = ExtensionImageMeasurement.measure(image.bytes)
+        session.phase = .result(
+            summary: summary,
+            copyText: copyText,
+            image: ExtensionPromptImage(
+                mime: image.mime,
+                bytes: image.bytes,
+                fileExtension: image.fileExtension,
+                label: image.label,
+                pixelWidth: measured.pixelWidth,
+                pixelHeight: measured.pixelHeight,
+                thumbnail: measured.thumbnail
+            )
+        )
+    }
+
+    private func copyImage(_ image: ExtensionPromptImage) {
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        if let picture = NSImage(data: image.bytes) {
+            pasteboard.writeObjects([picture])
+            if let type = image.pasteboardType {
+                pasteboard.setData(image.bytes, forType: type)
+            }
+            return
+        }
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("aibo-image-\(UUID().uuidString).\(image.fileExtension)")
+        guard (try? image.bytes.write(to: url, options: .atomic)) != nil else { return }
+        pasteboard.writeObjects([url as NSURL])
+    }
 
     private func present(_ outcome: RunOutcome, into session: ExtensionPromptSession) {
         switch outcome {
@@ -733,7 +872,17 @@ final class ExtensionCenter {
             let copyText = bubble.actions.first { $0.copyText != nil }?.copyText ?? summary
             switch bubble.outcome {
             case .success:
-                session.phase = .result(summary: summary, copyText: copyText)
+                switch bubble.image {
+                case .none:
+                    session.phase = .result(summary: summary, copyText: copyText, image: nil)
+                case .ready(let image):
+                    presentImage(image, summary: summary, copyText: copyText, into: session)
+                case .rejected(let tooLarge):
+                    let message = tooLarge
+                        ? String(localized: "This image is too large.")
+                        : String(localized: "Couldn't read the image.")
+                    session.phase = .failed(message: message, copyText: message)
+                }
             case .failure:
                 session.phase = .failed(message: summary, copyText: copyText)
             case .warning:
@@ -806,7 +955,7 @@ final class ExtensionCenter {
 
     private func copyPayload(for session: ExtensionPromptSession) -> String? {
         switch session.phase {
-        case .result(_, let copyText):
+        case .result(_, let copyText, _):
             return copyText
         case .failed(_, let copyText), .notice(_, let copyText):
             return copyText
@@ -1031,7 +1180,8 @@ final class ExtensionCenter {
                                 copyText: action.copyText.map { redact($0, secrets: secrets) },
                                 open: action.open
                             )
-                        }
+                        },
+                        image: bubble.image
                     )
                 }
                 if bubbles.isEmpty {
