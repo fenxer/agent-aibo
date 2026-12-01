@@ -59,7 +59,7 @@ public enum CursorHookParser {
             transition: transition,
             eventName: eventName,
             projectName: HookPayloadFields.projectName(from: payload),
-            modelName: HookPayloadFields.modelName(from: payload),
+            modelName: cursorModelName(from: payload),
             isSubagent: HookPayloadFields.isSubagentTranscript(payload["transcript_path"] as? String)
         )
     }
@@ -77,18 +77,14 @@ public enum CursorHookParser {
         guard let transition = CursorEventMapper.transition(eventName: eventName) else {
             return nil
         }
-        let model = (payload["subagent_model"] as? String)
-            .flatMap { value -> String? in
-                let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
-                return trimmed.isEmpty ? nil : trimmed
-            }
-            ?? HookPayloadFields.modelName(from: payload)
+        let preferred = (payload["subagent_model"] as? String)?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         return ParsedHookLine(
             session: SessionKey(agent: .cursor, conversationID: subagentID),
             transition: transition,
             eventName: eventName,
             projectName: HookPayloadFields.projectName(from: payload),
-            modelName: model,
+            modelName: cursorModelName(from: payload, preferred: preferred),
             isSubagent: true
         )
     }
@@ -110,9 +106,27 @@ public enum CursorHookParser {
             transition: transition,
             eventName: eventName,
             projectName: HookPayloadFields.projectName(from: payload),
-            modelName: HookPayloadFields.modelName(from: payload),
+            modelName: cursorModelName(from: payload),
             isSubagent: true
         )
+    }
+
+    /// Grok Build's agent host writes the literal `headless` when it has no model slug.
+    /// That is not a model name, so the bubble leaves the line blank.
+    private static func cursorModelName(
+        from payload: [String: Any],
+        preferred: String? = nil
+    ) -> String? {
+        let candidates = [preferred, HookPayloadFields.modelName(from: payload)]
+        for candidate in candidates {
+            guard let candidate else { continue }
+            let trimmed = candidate.trimmingCharacters(in: .whitespacesAndNewlines)
+            if trimmed.isEmpty || trimmed.caseInsensitiveCompare("headless") == .orderedSame {
+                continue
+            }
+            return trimmed
+        }
+        return nil
     }
 
     /// Prefer `…/subagents/<id>.jsonl`, then common-schema `conversation_id`.

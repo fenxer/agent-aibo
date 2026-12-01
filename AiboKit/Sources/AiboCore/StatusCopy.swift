@@ -196,7 +196,7 @@ public enum StatusCopy {
 
     public static func displayName(_ agent: AgentKind) -> String {
         switch agent {
-        case .cursor: "Cursor"
+        case .cursor: "Grok Build"
         case .codex: "Codex"
         case .deepseek: "DeepSeek Harness"
         case .antigravity: "Antigravity"

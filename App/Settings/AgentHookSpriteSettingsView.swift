@@ -111,7 +111,7 @@ private struct AgentHookAdvancedHeaderSection: View {
     private var agentFooter: String {
         switch agent {
         case .cursor:
-            String(localized: "Cursor does not support approval or prompt-waiting hook events yet.")
+            String(localized: "Grok Build does not support approval or prompt-waiting hook events yet.")
         case .codex:
             String(localized: "Codex permission prompts show “request permission”. Click the bubble to open Codex.")
         case .deepseek:

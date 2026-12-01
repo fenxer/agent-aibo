@@ -768,7 +768,7 @@ final class AiboRuntime {
             cursorHooksInstalled = true
             lastErrorMessage = nil
         } catch {
-            lastErrorMessage = String(localized: "Failed to install Cursor hooks")
+            lastErrorMessage = String(localized: "Failed to install Grok Build hooks")
         }
     }
 
@@ -778,7 +778,7 @@ final class AiboRuntime {
             cursorHooksInstalled = false
             lastErrorMessage = nil
         } catch {
-            lastErrorMessage = String(localized: "Failed to uninstall Cursor hooks")
+            lastErrorMessage = String(localized: "Failed to uninstall Grok Build hooks")
         }
     }
 

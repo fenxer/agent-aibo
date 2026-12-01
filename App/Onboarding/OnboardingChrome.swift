@@ -155,7 +155,7 @@ extension OnboardingStep {
         case .bubbleStatus:
             String(localized: "Aibo mainly uses bubbles to show status.")
         case .cursorExample:
-            String(localized: "For example, that's Cursor's status above. ↑")
+            String(localized: "For example, that's Grok Build's status above. ↑")
         case .agentHook:
             String(localized: "Let's set up the local Agent hook now!")
         case .wrapUp:

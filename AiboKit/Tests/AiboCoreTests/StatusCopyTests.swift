@@ -92,6 +92,7 @@ import Testing
     // The capsule is width-constrained: the full name only belongs in Settings.
     #expect(StatusCopy.capsuleName(.deepseek) == "DSH")
     #expect(StatusCopy.displayName(.deepseek) == "DeepSeek Harness")
-    #expect(StatusCopy.capsuleName(.cursor) == "Cursor")
+    #expect(StatusCopy.displayName(.cursor) == "Grok Build")
+    #expect(StatusCopy.capsuleName(.cursor) == "Grok Build")
     #expect(StatusCopy.capsuleName(.codex) == "Codex")
 }

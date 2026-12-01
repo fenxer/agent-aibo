@@ -44,6 +44,23 @@ import Testing
     #expect(parsed?.isSubagent == true)
 }
 
+@Test func parserOmitsHeadlessModelName() throws {
+    let line = """
+    {"conversation_id":"abc","hook_event_name":"postToolUse","tool_name":"Read","model":"headless","model_id":"headless"}
+    """
+    let parsed = try CursorHookParser.parse(jsonLine: line)
+    #expect(parsed?.modelName == nil)
+    #expect(parsed?.transition == .apply(.thinking))
+}
+
+@Test func parserSkipsHeadlessSubagentModel() throws {
+    let line = """
+    {"hook_event_name":"subagentStart","subagent_id":"sub-1","subagent_model":"headless","model":"grok-4.7"}
+    """
+    let parsed = try CursorHookParser.parse(jsonLine: line)
+    #expect(parsed?.modelName == "grok-4.7")
+}
+
 @Test func parserMarksSubagentFromTranscriptPath() throws {
     let line = """
     {"conversation_id":"sub-1","hook_event_name":"preToolUse","tool_name":"Read","transcript_path":"/tmp/agent-transcripts/parent/subagents/sub-1.jsonl"}
