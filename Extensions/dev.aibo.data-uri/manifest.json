@@ -7,7 +7,7 @@
   "version": "1.0.0",
   "author": "aibo",
   "icon": {
-    "symbol": "photo.fill",
+    "symbol": "text.append",
     "background": "#3A6EA5",
     "symbolColor": "#FFFFFF"
   },

@@ -94,7 +94,7 @@
       "description": "Turn a data:image or octet-stream URI into an image you can preview, copy, and download.",
       "author": "aibo",
       "icon": {
-        "symbol": "photo.fill",
+        "symbol": "text.append",
         "background": "#3A6EA5",
         "symbolColor": "#FFFFFF"
       },
