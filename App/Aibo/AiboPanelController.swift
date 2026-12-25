@@ -85,6 +85,14 @@ final class AiboPanelController {
     /// growth pass, not on the SwiftUI update that precedes it.
     private(set) var presentedBubbleIDs: Set<String> = []
     @ObservationIgnored private var hostingLayoutScheduled = false
+    /// Weak references to live marker views inside collapsed trays / details close button.
+    @ObservationIgnored private var collapseTrayViews: [AgentKind: WeakViewBox] = [:]
+    @ObservationIgnored private var collapseDetailsCloseView: WeakViewBox?
+
+    private final class WeakViewBox {
+        weak var view: NSView?
+        init(_ view: NSView) { self.view = view }
+    }
 
     private let baseAiboSize: CGFloat = 96
     private let screenPadding: CGFloat = 24
@@ -1061,6 +1069,13 @@ final class AiboPanelController {
         if item.kind == .onboarding {
             return estimatedOnboardingClusterHeight(for: item)
         }
+        if item.kind == .collapseDetails {
+            let listHeight = AgentHookCollapseLayout.detailListHeight(rowCount: item.collapseItems.count)
+            return bubbleContentPadding * 2
+                + AgentHookCollapseLayout.detailHeaderHeight
+                + AgentHookCollapseLayout.detailSectionSpacing
+                + listHeight
+        }
         if item.isInspecting {
             return estimatedHookInspectHeight(for: item)
         }
@@ -1084,22 +1099,36 @@ final class AiboPanelController {
             true
         case .agent:
             !(item.projectName ?? "").isEmpty || !(item.modelName ?? "").isEmpty
-        case .onboarding:
+        case .onboarding, .collapseDetails:
             true
         }
         if hasHeader {
             height += bubbleHeaderLineHeight + bubbleSectionSpacing
         }
-        return max(bubbleEstimatedHeight, height + bubbleArrowSlack)
+        var total = max(bubbleEstimatedHeight, height + bubbleArrowSlack)
+        if item.kind == .agent && item.collapsedCount > 0 {
+            if item.isCollapseDetailsExpanded {
+                total += AgentHookCollapseLayout.detailStackSpacing
+                    + AgentHookCollapseLayout.detailCardHeight(rowCount: item.collapseItems.count)
+            } else {
+                total += AgentHookCollapseLayout.trayPeekHeight
+            }
+            if AiboLibraryStore.shared.selectedRecord.bubblePlacement == .bottom {
+                total += 6
+            }
+        }
+        return total
     }
 
     /// Side placements center the near bubble's *status* face on the aibo. The
-    /// hook inspect face keeps that bottom edge and grows upward, so the aibo
-    /// and the panel origin never move when the card opens (moving the window
-    /// makes every glass bubble re-sample its backdrop and blink).
+    /// hook inspect face and collapsed tray / expanded details grow upward from
+    /// that bottom edge, so the aibo and the panel origin never move.
     private func sideNearRowHeight(for item: StatusBubbleItem) -> CGFloat {
         var status = item
         status.isInspecting = false
+        status.collapsedCount = 0
+        status.isCollapseDetailsExpanded = false
+        status.collapseItems = []
         return estimatedBubbleHeight(for: status)
     }
 
@@ -1246,11 +1275,75 @@ final class AiboPanelController {
         ).first.map(\.origin)
     }
 
+    func registerCollapseHitView(_ view: NSView, for key: PanelHitRectReporter.HitKey) {
+        switch key {
+        case .collapseTray(let agent):
+            collapseTrayViews[agent] = WeakViewBox(view)
+        case .collapseDetailsClose:
+            collapseDetailsCloseView = WeakViewBox(view)
+        }
+    }
+
+    func unregisterCollapseHitView(_ view: NSView, for key: PanelHitRectReporter.HitKey) {
+        switch key {
+        case .collapseTray(let agent):
+            if collapseTrayViews[agent]?.view === view {
+                collapseTrayViews.removeValue(forKey: agent)
+            }
+        case .collapseDetailsClose:
+            if collapseDetailsCloseView?.view === view {
+                collapseDetailsCloseView = nil
+            }
+        }
+    }
+
+    private func liveHitRect(for view: NSView?) -> CGRect? {
+        guard let view,
+              let window = view.window,
+              window === panel,
+              let content = window.contentView,
+              view.bounds.width > 0,
+              view.bounds.height > 0
+        else { return nil }
+        return content.convert(view.bounds, from: view)
+    }
+
+    private func visibleTrayHitRect(for view: NSView?) -> CGRect? {
+        liveHitRect(for: view)
+    }
+
+    func containsCollapseHit(atBottomLeft point: CGPoint) -> Bool {
+        let items = AiboRuntime.shared.bubbleItems
+        if items.contains(where: { $0.isCollapseDetailsExpanded }),
+           let closeRect = liveHitRect(for: collapseDetailsCloseView?.view),
+           closeRect.insetBy(dx: -4, dy: -4).contains(point)
+        {
+            return true
+        }
+        for (agent, box) in collapseTrayViews {
+            guard let rect = visibleTrayHitRect(for: box.view),
+                  rect.contains(point),
+                  items.contains(where: {
+                      $0.kind == .agent
+                          && $0.agent == agent
+                          && $0.collapsedCount > 0
+                          && !$0.isInspecting
+                          && !$0.isCollapseDetailsExpanded
+                  })
+            else { continue }
+            return true
+        }
+        return false
+    }
+
     /// Right-click / control-click on an agent bubble with hook JSON. Consumes
     /// the event so SwiftUI does not call `makeKeyWindow` on this panel.
     @discardableResult
     func handleBubbleRightClick(atBottomLeft point: CGPoint) -> Bool {
         guard !OnboardingController.shared.isActive else { return false }
+        if containsCollapseHit(atBottomLeft: point) {
+            return true
+        }
         guard let panel else { return false }
         let items = AiboRuntime.shared.bubbleItems
         let frames = bubbleItemFrames(
@@ -1269,6 +1362,42 @@ final class AiboPanelController {
         }
         // Still eat the click on other bubbles so SwiftUI does not key the panel.
         return true
+    }
+
+    /// Collapsed tray ("Details >") and detail-list close button sit inside a
+    /// non-activating glass panel. Swallow clicks here so they never activate
+    /// the source app or get dropped trying to key the panel.
+    private func handleCollapseClick(with event: NSEvent) -> Bool {
+        guard event.window === panel, let panel, let content = panel.contentView else {
+            return false
+        }
+        guard !OnboardingController.shared.isActive else { return false }
+        let point = content.convert(event.locationInWindow, from: nil)
+        let items = AiboRuntime.shared.bubbleItems
+
+        if items.contains(where: { $0.isCollapseDetailsExpanded }),
+           let closeRect = liveHitRect(for: collapseDetailsCloseView?.view),
+           closeRect.insetBy(dx: -4, dy: -4).contains(point)
+        {
+            AiboRuntime.shared.closeCollapseDetails()
+            return true
+        }
+
+        for (agent, box) in collapseTrayViews {
+            guard let rect = visibleTrayHitRect(for: box.view),
+                  rect.contains(point),
+                  items.contains(where: {
+                      $0.kind == .agent
+                          && $0.agent == agent
+                          && $0.collapsedCount > 0
+                          && !$0.isInspecting
+                          && !$0.isCollapseDetailsExpanded
+                  })
+            else { continue }
+            AiboRuntime.shared.toggleCollapseDetails(for: agent)
+            return true
+        }
+        return false
     }
 
     /// Copy / Close sit in a non-activating panel; SwiftUI and `NSButton` never
@@ -1609,6 +1738,9 @@ final class AiboPanelController {
             guard let self else { return event }
             self.refreshClickThroughState()
             if event.type == .leftMouseDown, self.handleInspectCardClick(with: event) {
+                return nil
+            }
+            if event.type == .leftMouseDown, self.handleCollapseClick(with: event) {
                 return nil
             }
             return event

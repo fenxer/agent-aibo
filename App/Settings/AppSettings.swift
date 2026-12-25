@@ -57,6 +57,7 @@ final class AppSettings {
         static let keystrokeOverlayEnabled = "settings.keystrokeOverlayEnabled"
         static let keystrokeLingerSeconds = "settings.keystrokeLingerSeconds"
         static let keystrokeMaxCount = "settings.keystrokeMaxCount"
+        static let collapseAgentHooks = "settings.collapseAgentHooks"
         static let musicNotesColorMode = "settings.musicNotesColorMode"
         static let musicNotesCustomColor = "settings.musicNotesCustomColor"
         static let customMusicNotificationNames = "settings.customMusicNotificationNames"
@@ -224,6 +225,19 @@ final class AppSettings {
             UserDefaults.standard.set(keystrokeMaxCount, forKey: Keys.keystrokeMaxCount)
             if AppProcessRole.isMain {
                 KeystrokeMonitor.shared.maxCountChanged()
+            }
+            notifyPeerPreferencesChanged()
+        }
+    }
+
+    /// When true, multiple active hooks from the same agent collapse into one
+    /// bubble with a peeking count layer. Default on.
+    var collapseAgentHooks: Bool {
+        didSet {
+            guard oldValue != collapseAgentHooks else { return }
+            UserDefaults.standard.set(collapseAgentHooks, forKey: Keys.collapseAgentHooks)
+            if AppProcessRole.isMain {
+                AiboRuntime.shared.reloadPresentedBubbles()
             }
             notifyPeerPreferencesChanged()
         }
@@ -647,6 +661,12 @@ final class AppSettings {
             )
         } else {
             keystrokeMaxCount = Self.defaultKeystrokeMaxCount
+        }
+
+        if UserDefaults.standard.object(forKey: Keys.collapseAgentHooks) != nil {
+            collapseAgentHooks = UserDefaults.standard.bool(forKey: Keys.collapseAgentHooks)
+        } else {
+            collapseAgentHooks = true
         }
 
         if UserDefaults.standard.object(forKey: Keys.musicNotesEnabled) != nil {

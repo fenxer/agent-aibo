@@ -4,16 +4,34 @@ import SwiftUI
 struct PopoverBubbleShape: Shape {
     var arrowEdge: Edge
     var cornerRadius: CGFloat = 12
+    var topCornerRadius: CGFloat? = nil
+    var bottomCornerRadius: CGFloat? = nil
     var arrowWidth: CGFloat = 10
     var arrowHeight: CGFloat = 6
 
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get {
+            AnimatablePair(
+                topCornerRadius ?? cornerRadius,
+                bottomCornerRadius ?? cornerRadius
+            )
+        }
+        set {
+            topCornerRadius = newValue.first
+            bottomCornerRadius = newValue.second
+        }
+    }
+
     func path(in rect: CGRect) -> Path {
         let body = bodyRect(in: rect)
-        let radius = resolvedCornerRadius(for: body)
+        let resolvedRadius = resolvedCornerRadius(for: body)
+        let maxHalf = min(body.width, body.height) / 2
+        let topRadius = min(topCornerRadius ?? resolvedRadius, maxHalf)
+        let bottomRadius = min(bottomCornerRadius ?? resolvedRadius, maxHalf)
         let arrow = arrowGeometry(in: rect, body: body)
 
         var path = Path()
-        path.move(to: CGPoint(x: body.minX + radius, y: body.minY))
+        path.move(to: CGPoint(x: body.minX + topRadius, y: body.minY))
 
         let drawsArrow = arrowWidth > 0 && arrowHeight > 0
 
@@ -22,56 +40,64 @@ struct PopoverBubbleShape: Shape {
             path.addLine(to: arrow.baseStart)
             addCurvedArrow(to: &path, from: arrow.baseStart, tip: arrow.tip, to: arrow.baseEnd)
         }
-        path.addLine(to: CGPoint(x: body.maxX - radius, y: body.minY))
-        path.addArc(
-            center: CGPoint(x: body.maxX - radius, y: body.minY + radius),
-            radius: radius,
-            startAngle: .degrees(-90),
-            endAngle: .degrees(0),
-            clockwise: false
-        )
+        path.addLine(to: CGPoint(x: body.maxX - topRadius, y: body.minY))
+        if topRadius > 0 {
+            path.addArc(
+                center: CGPoint(x: body.maxX - topRadius, y: body.minY + topRadius),
+                radius: topRadius,
+                startAngle: .degrees(-90),
+                endAngle: .degrees(0),
+                clockwise: false
+            )
+        }
 
         // Trailing edge
         if drawsArrow, arrowEdge == .trailing {
             path.addLine(to: arrow.baseStart)
             addCurvedArrow(to: &path, from: arrow.baseStart, tip: arrow.tip, to: arrow.baseEnd)
         }
-        path.addLine(to: CGPoint(x: body.maxX, y: body.maxY - radius))
-        path.addArc(
-            center: CGPoint(x: body.maxX - radius, y: body.maxY - radius),
-            radius: radius,
-            startAngle: .degrees(0),
-            endAngle: .degrees(90),
-            clockwise: false
-        )
+        path.addLine(to: CGPoint(x: body.maxX, y: body.maxY - bottomRadius))
+        if bottomRadius > 0 {
+            path.addArc(
+                center: CGPoint(x: body.maxX - bottomRadius, y: body.maxY - bottomRadius),
+                radius: bottomRadius,
+                startAngle: .degrees(0),
+                endAngle: .degrees(90),
+                clockwise: false
+            )
+        }
 
         // Bottom edge (walk right → left)
         if drawsArrow, arrowEdge == .bottom {
             path.addLine(to: arrow.baseEnd)
             addCurvedArrow(to: &path, from: arrow.baseEnd, tip: arrow.tip, to: arrow.baseStart)
         }
-        path.addLine(to: CGPoint(x: body.minX + radius, y: body.maxY))
-        path.addArc(
-            center: CGPoint(x: body.minX + radius, y: body.maxY - radius),
-            radius: radius,
-            startAngle: .degrees(90),
-            endAngle: .degrees(180),
-            clockwise: false
-        )
+        path.addLine(to: CGPoint(x: body.minX + bottomRadius, y: body.maxY))
+        if bottomRadius > 0 {
+            path.addArc(
+                center: CGPoint(x: body.minX + bottomRadius, y: body.maxY - bottomRadius),
+                radius: bottomRadius,
+                startAngle: .degrees(90),
+                endAngle: .degrees(180),
+                clockwise: false
+            )
+        }
 
         // Leading edge (walk bottom → top)
         if drawsArrow, arrowEdge == .leading {
             path.addLine(to: arrow.baseEnd)
             addCurvedArrow(to: &path, from: arrow.baseEnd, tip: arrow.tip, to: arrow.baseStart)
         }
-        path.addLine(to: CGPoint(x: body.minX, y: body.minY + radius))
-        path.addArc(
-            center: CGPoint(x: body.minX + radius, y: body.minY + radius),
-            radius: radius,
-            startAngle: .degrees(180),
-            endAngle: .degrees(270),
-            clockwise: false
-        )
+        path.addLine(to: CGPoint(x: body.minX, y: body.minY + topRadius))
+        if topRadius > 0 {
+            path.addArc(
+                center: CGPoint(x: body.minX + topRadius, y: body.minY + topRadius),
+                radius: topRadius,
+                startAngle: .degrees(180),
+                endAngle: .degrees(270),
+                clockwise: false
+            )
+        }
 
         path.closeSubpath()
         return path

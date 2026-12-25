@@ -181,6 +181,8 @@ final class AiboRuntime {
     private var sessionDisplayMeta: [SessionKey: SessionDisplayMeta] = [:]
     /// Agent bubble id whose payload card is open. One at a time.
     private var inspectingBubbleID: String?
+    /// Agent whose folded hook detail list bubble is currently popped out. One at a time.
+    private var expandedCollapseAgent: AgentKind?
     /// Inspect Copy just succeeded; StatusBubble shows “Copied” until reset.
     private(set) var inspectJustCopiedID: String?
     private var inspectCopiedResetTask: Task<Void, Never>?
@@ -590,6 +592,18 @@ final class AiboRuntime {
         // Closing: the card animates back to its status height; keep the panel
         // tall until that finishes so the shrinking card isn't clipped.
         refreshPresentedInterface(deferShrink: closing)
+    }
+
+    func toggleCollapseDetails(for agent: AgentKind) {
+        let closing = expandedCollapseAgent == agent
+        expandedCollapseAgent = closing ? nil : agent
+        refreshPresentedInterface(deferShrink: closing)
+    }
+
+    func closeCollapseDetails() {
+        guard expandedCollapseAgent != nil else { return }
+        expandedCollapseAgent = nil
+        refreshPresentedInterface(deferShrink: true)
     }
 
     func noteInspectCopied(id: String) {
@@ -1520,7 +1534,12 @@ final class AiboRuntime {
         if inspectingBubbleID == itemID { return false }
         // Stall / approval CTA is derived from silence. A new hook must redraw
         // that bubble back to the live status instead of leaving “got stuck?”.
-        if bubbleItems.contains(where: { $0.id == itemID && $0.isAwaitingApproval }) {
+        if bubbleItems.contains(where: { item in
+            if item.id == itemID && item.isAwaitingApproval { return true }
+            return item.collapseItems.contains(where: {
+                $0.id == itemID && $0.isAwaitingApproval
+            })
+        }) {
             return false
         }
         let meta = sessionDisplayMeta[parsed.session]
@@ -1801,7 +1820,53 @@ final class AiboRuntime {
             inspectingBubbleID = nil
         }
         let sorted = items.sorted { $0.lastEventAt > $1.lastEventAt }
-        return assignBubbleItems(sorted)
+        let presented = applyAgentHookCollapse(to: sorted)
+        return assignBubbleItems(presented)
+    }
+
+    private func applyAgentHookCollapse(to items: [StatusBubbleItem]) -> [StatusBubbleItem] {
+        let isEnabled = AppSettings.shared.collapseAgentHooks
+        let entries = items.map { item in
+            AgentHookCollapseEntry(
+                id: item.id,
+                agent: item.kind == .agent ? item.agent : nil,
+                lastEventAt: item.lastEventAt,
+                isInspecting: item.isInspecting,
+                isAwaitingApproval: item.isAwaitingApproval,
+                isDismissible: item.isDismissible
+            )
+        }
+        let slots = AgentHookCollapse.group(
+            entries,
+            isEnabled: isEnabled,
+            expandedAgent: nil
+        )
+        var stillHasExpandedDetails = false
+        var output: [StatusBubbleItem] = []
+        output.reserveCapacity(slots.count)
+        for slot in slots {
+            switch slot {
+            case let .single(index):
+                output.append(items[index])
+            case let .collapsed(agent, primaryIndex, memberIndices):
+                var primary = items[primaryIndex]
+                let foldedMembers = memberIndices.dropFirst().map { items[$0] }
+                primary.collapsedCount = foldedMembers.count
+                let isExpanded = (expandedCollapseAgent == agent) && !foldedMembers.isEmpty
+                primary.isCollapseDetailsExpanded = isExpanded
+                primary.collapseItems = isExpanded ? foldedMembers : []
+                if isExpanded {
+                    stillHasExpandedDetails = true
+                }
+                output.append(primary)
+            case .details:
+                break
+            }
+        }
+        if !stillHasExpandedDetails, expandedCollapseAgent != nil {
+            expandedCollapseAgent = nil
+        }
+        return output
     }
 
     @discardableResult

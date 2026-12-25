@@ -12,6 +12,8 @@ struct StatusBubbleItem: Identifiable, Equatable, Sendable {
         case warning
         /// First-launch tour: project/companion header + wrapping body, no capsule.
         case onboarding
+        /// Compact scrollable list popped out from a collapsed agent hook group.
+        case collapseDetails
     }
 
     var id: String
@@ -50,6 +52,12 @@ struct StatusBubbleItem: Identifiable, Equatable, Sendable {
     var hookJSON: String? = nil
     /// Right-click flipped to the hook payload face. Same bubble; Close dismisses.
     var isInspecting: Bool = false
+    /// Number of additional hooks folded behind this agent bubble (0 when not collapsed).
+    var collapsedCount: Int = 0
+    /// True when the single detail list bubble for this collapsed agent is currently open.
+    var isCollapseDetailsExpanded: Bool = false
+    /// Compact member items shown inside a `.collapseDetails` bubble.
+    var collapseItems: [StatusBubbleItem] = []
 
     /// Pixel and hit-target identity. Agent `lastEventAt` and a closed card's
     /// hook payload are omitted so a hook burst can skip republishing.
@@ -70,10 +78,20 @@ struct StatusBubbleItem: Identifiable, Equatable, Sendable {
               allowsSourceAppActivation == other.allowsSourceAppActivation,
               planProgress == other.planProgress,
               forcesPlanProgressShader == other.forcesPlanProgressShader,
-              isInspecting == other.isInspecting
+              isInspecting == other.isInspecting,
+              collapsedCount == other.collapsedCount,
+              isCollapseDetailsExpanded == other.isCollapseDetailsExpanded,
+              collapseItems.count == other.collapseItems.count
         else { return false }
-        if kind != .agent, lastEventAt != other.lastEventAt { return false }
+        if kind != .agent, kind != .collapseDetails, lastEventAt != other.lastEventAt {
+            return false
+        }
         if isInspecting, hookJSON != other.hookJSON { return false }
+        if !collapseItems.isEmpty {
+            for (lhs, rhs) in zip(collapseItems, other.collapseItems) {
+                if !lhs.showsSamePresentedFace(as: rhs) { return false }
+            }
+        }
         return true
     }
 }

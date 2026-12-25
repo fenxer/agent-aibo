@@ -89,7 +89,7 @@ struct AiboView: View {
     }
 
     private func usesAgentGlass(_ item: StatusBubbleItem) -> Bool {
-        item.kind == .agent
+        item.kind == .agent || item.kind == .collapseDetails
     }
 
     private func glassStyle(for item: StatusBubbleItem) -> BubbleGlassStyle {
@@ -223,6 +223,10 @@ struct AiboView: View {
         // pushes move on one curve (scoped to the card, siblings would jump).
         // Panel shrink is deferred 420ms to outlast this.
         .animation(.easeInOut(duration: 0.35), value: items.map(\.isInspecting))
+        .animation(
+            .easeInOut(duration: 0.28),
+            value: items.map(\.isCollapseDetailsExpanded)
+        )
     }
 
     @ViewBuilder
@@ -245,7 +249,7 @@ struct AiboView: View {
                 animatedBubble(item: item, showsArrow: showsArrow)
             }
             .buttonStyle(.plain)
-        case .agent, .webhook:
+        case .agent, .webhook, .collapseDetails:
             animatedBubble(item: item, showsArrow: showsArrow)
         }
     }
@@ -387,6 +391,9 @@ struct AiboView: View {
     private static func statusFace(of item: StatusBubbleItem) -> StatusBubbleItem {
         var status = item
         status.isInspecting = false
+        status.collapsedCount = 0
+        status.isCollapseDetailsExpanded = false
+        status.collapseItems = []
         return status
     }
 
@@ -429,7 +436,7 @@ struct AiboView: View {
             return { onboarding.advance() }
         }
         switch item.kind {
-        case .warning, .onboarding:
+        case .warning, .onboarding, .collapseDetails:
             // Warning opens Settings from its own button. Onboarding taps are owned by the cluster.
             return nil
         case .agent, .webhook:

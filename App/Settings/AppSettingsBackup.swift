@@ -90,6 +90,7 @@ extension AppSettings {
             keystrokeOverlayEnabled: keystrokeOverlayEnabled,
             keystrokeLingerSeconds: keystrokeLingerSeconds,
             keystrokeMaxCount: keystrokeMaxCount,
+            collapseAgentHooks: collapseAgentHooks,
             webhookSecret: webhookSecret
         )
     }
@@ -108,6 +109,9 @@ extension AppSettings {
         }
         if keystrokeMaxCount != wire.keystrokeMaxCount {
             keystrokeMaxCount = wire.keystrokeMaxCount
+        }
+        if collapseAgentHooks != wire.collapseAgentHooks {
+            collapseAgentHooks = wire.collapseAgentHooks
         }
         if !wire.webhookSecret.isEmpty, webhookSecret != wire.webhookSecret {
             webhookSecret = wire.webhookSecret

@@ -25,6 +25,9 @@ struct StatusBubble: View {
     /// two concrete values, width so left/right inspect doesn't jump to 320.
     @State private var statusFaceHeight: CGFloat = 0
     @State private var statusFaceWidth: CGFloat = 0
+    /// Retains the folded hook rows across the 0.28s collapse fade-out so they
+    /// slide away cleanly instead of disappearing on frame 1.
+    @State private var renderedCollapseItems: [StatusBubbleItem] = []
 
     private let arrowHeight: CGFloat = 6
     private let arrowWidth: CGFloat = 10
@@ -40,12 +43,36 @@ struct StatusBubble: View {
         item.kind == .agent && item.isInspecting
     }
 
+    private var showsCollapsedTray: Bool {
+        item.kind == .agent
+            && item.collapsedCount > 0
+            && !item.isInspecting
+            && !item.isCollapseDetailsExpanded
+    }
+
+    private var showsExpandedDetails: Bool {
+        item.kind == .agent
+            && item.collapsedCount > 0
+            && !item.isInspecting
+            && item.isCollapseDetailsExpanded
+    }
+
+    private var hasLowerAttachment: Bool {
+        showsCollapsedTray || showsExpandedDetails
+    }
+
     private var isSidePlacement: Bool {
         placement == .left || placement == .right
     }
 
+    /// When `.bottom` has a tray or expanded details bubble above it, the popover
+    /// triangle moves to the upper card's top edge so it never collides.
+    private var movesArrowToUpperCard: Bool {
+        hasLowerAttachment && placement == .bottom
+    }
+
     private var drawsArrow: Bool {
-        showsArrow && !showsInspectFace
+        showsArrow && !showsInspectFace && !movesArrowToUpperCard
     }
 
     /// Left/right keep the arrow's layout slot while inspecting so the body
@@ -53,7 +80,25 @@ struct StatusBubble: View {
     /// the slot and grow vertically only.
     private var arrowSlotHeight: CGFloat {
         if showsInspectFace, !isSidePlacement { return 0 }
+        if movesArrowToUpperCard { return 0 }
         return (showsArrow || reservesArrowSlot) ? arrowHeight : 0
+    }
+
+    private var upperArrowSlotHeight: CGFloat {
+        guard movesArrowToUpperCard else { return 0 }
+        return (showsArrow || reservesArrowSlot) ? arrowHeight : 0
+    }
+
+    private var topAttachmentHeight: CGFloat {
+        if showsCollapsedTray {
+            return AgentHookCollapseLayout.trayPeekHeight + upperArrowSlotHeight
+        }
+        if showsExpandedDetails {
+            return AgentHookCollapseLayout.detailStackSpacing
+                + AgentHookCollapseLayout.detailCardHeight(rowCount: item.collapseItems.count)
+                + upperArrowSlotHeight
+        }
+        return 0
     }
 
     var body: some View {
@@ -88,6 +133,21 @@ struct StatusBubble: View {
                 fillIsLight: prefersLightLabel
             )
         }
+        .contentShape(Rectangle())
+        .modifier(BubbleTapModifier(onActivate: onActivate, onDismiss: onDismiss))
+        .padding(.top, topAttachmentHeight)
+        .background(alignment: .top) {
+            if hasLowerAttachment {
+                collapseHeaderCard(ink: ink, prefersLightLabel: prefersLightLabel)
+            }
+        }
+        .onChange(of: item.collapseItems) { _, newItems in
+            guard !newItems.isEmpty else { return }
+            Task { @MainActor in
+                await Task.yield()
+                renderedCollapseItems = newItems
+            }
+        }
             // Right-click swaps the face in place; only the frame changes (no
             // transform — 3D / scale layers made the whole panel's glass rebuild
             // and every bubble blink). The stack in AiboView owns the animation
@@ -102,8 +162,6 @@ struct StatusBubble: View {
                     ? d[.leading] + arrowSlotHeight
                     : d[.leading]
             }
-            .contentShape(Rectangle())
-            .modifier(BubbleTapModifier(onActivate: onActivate, onDismiss: onDismiss))
             // Face / tap-target updates must not inherit the stack's poof.
             .transition(.identity)
     }
@@ -116,6 +174,7 @@ struct StatusBubble: View {
         @ViewBuilder content: () -> Content
     ) -> some View {
         content()
+            .frame(minWidth: hasLowerAttachment ? 216 : nil, alignment: .leading)
             .padding(contentPadding)
             .padding(arrowSlotHeight > 0 ? Edge.Set(edge) : [], arrowSlotHeight)
             .background {
@@ -163,7 +222,125 @@ struct StatusBubble: View {
             warningBubbleContent(ink: ink)
         case .onboarding:
             onboardingBubbleContent(ink: ink, fillIsLight: fillIsLight)
+        case .collapseDetails:
+            EmptyView()
         }
+    }
+
+    /// Single morphing glass card mounted above a collapsed agent bubble.
+    /// Animating one persistent `chromeMaterial` keeps Liquid Glass from
+    /// unmounting/flickering when toggling between the compact tray and list.
+    @ViewBuilder
+    private func collapseHeaderCard(ink: Color, prefersLightLabel: Bool) -> some View {
+        let expanded = showsExpandedDetails
+        let listItems = expanded ? item.collapseItems : renderedCollapseItems
+        let fullListHeight = AgentHookCollapseLayout.detailListHeight(rowCount: listItems.count)
+        let topRadius = expanded
+            ? AgentHookCollapseLayout.detailCornerRadius
+            : AgentHookCollapseLayout.trayCornerRadius
+        let bottomRadius = expanded
+            ? AgentHookCollapseLayout.detailCornerRadius
+            : 0
+        let sideInset = expanded ? 0 : AgentHookCollapseLayout.trayHorizontalInset
+        let topPadding = upperArrowSlotHeight
+            + (expanded ? AgentHookCollapseLayout.detailContentPadding : 0)
+        let bottomPadding = expanded
+            ? AgentHookCollapseLayout.detailContentPadding
+            : AgentHookCollapseLayout.trayOverlap
+        let headerHeight = expanded
+            ? AgentHookCollapseLayout.detailHeaderHeight
+            : AgentHookCollapseLayout.trayPeekHeight
+        let sectionSpacing = expanded ? AgentHookCollapseLayout.detailSectionSpacing : 0
+        let horizontalPadding = expanded
+            ? AgentHookCollapseLayout.detailContentPadding
+            : AgentHookCollapseLayout.trayHorizontalPadding
+        let cardShape = PopoverBubbleShape(
+            arrowEdge: .top,
+            cornerRadius: topRadius,
+            bottomCornerRadius: bottomRadius,
+            arrowWidth: (movesArrowToUpperCard && showsArrow) ? arrowWidth : 0,
+            arrowHeight: upperArrowSlotHeight
+        )
+        let sideLeadingPad: CGFloat = (arrowSlotHeight > 0 && placement == .right) ? arrowSlotHeight : 0
+        let sideTrailingPad: CGFloat = (arrowSlotHeight > 0 && placement == .left) ? arrowSlotHeight : 0
+
+        VStack(alignment: .leading, spacing: sectionSpacing) {
+            HStack(spacing: 8) {
+                HStack(spacing: 6) {
+                    Text(String(localized: "Collapsed hooks"))
+                        .foregroundStyle(ink.opacity(0.65))
+                    Text(verbatim: "\(item.collapsedCount)")
+                        .foregroundStyle(ink.opacity(0.8))
+                        .monospacedDigit()
+                }
+                .lineLimit(1)
+
+                Spacer(minLength: 12)
+
+                HStack(spacing: 3) {
+                    Text(
+                        expanded
+                            ? String(localized: "Hide")
+                            : String(localized: "Details")
+                    )
+                    Image(systemName: expanded ? "chevron.down" : "chevron.right")
+                        .font(.system(size: 10, weight: .semibold))
+                }
+                .foregroundStyle(ink.opacity(0.65))
+                .lineLimit(1)
+                .contentTransition(.opacity)
+            }
+            .font(.system(size: 12, weight: .regular))
+            .frame(height: headerHeight)
+            .contentShape(Rectangle())
+            .background {
+                if expanded {
+                    PanelHitRectReporter(key: .collapseDetailsClose)
+                } else if let agent = item.agent {
+                    PanelHitRectReporter(key: .collapseTray(agent))
+                }
+            }
+            .allowsHitTesting(false)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel(
+                expanded
+                    ? String(localized: "Hide \(item.collapsedCount) collapsed hooks")
+                    : String(localized: "Show \(item.collapsedCount) collapsed hooks")
+            )
+
+            Color.clear
+                .frame(maxWidth: .infinity)
+                .frame(height: expanded ? fullListHeight : 0)
+                .overlay(alignment: .topLeading) {
+                    if !listItems.isEmpty {
+                        CollapseDetailsScrollView(
+                            items: listItems,
+                            prefersLightInk: prefersLightLabel,
+                            maxHeight: AgentHookCollapseLayout.detailMaxHeight
+                        )
+                        .frame(maxWidth: .infinity)
+                        .frame(height: fullListHeight)
+                        .opacity(expanded ? 1 : 0)
+                    }
+                }
+                .clipped()
+                .allowsHitTesting(expanded)
+        }
+        .padding(.horizontal, horizontalPadding)
+        .padding(.top, topPadding)
+        .padding(.bottom, bottomPadding)
+        .background {
+            Self.chromeMaterial(
+                cardShape,
+                style: glassStyle,
+                tint: glassTint,
+                suppressGlass: suppressBubbleGlass
+            )
+        }
+        .environment(\.backgroundProminence, prefersLightLabel ? .increased : .standard)
+        .padding(.leading, sideInset + sideLeadingPad)
+        .padding(.trailing, sideInset + sideTrailingPad)
     }
 
     @ViewBuilder

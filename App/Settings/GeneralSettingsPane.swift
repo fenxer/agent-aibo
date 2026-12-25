@@ -27,7 +27,8 @@ struct GeneralSettingsPane: View {
                 distance: Binding(
                     get: { library.selectedRecord.bubbleDistance },
                     set: { library.setBubbleDistance($0) }
-                )
+                ),
+                collapseAgentHooks: $settings.collapseAgentHooks
             )
 
             GeneralMusicSection(settings: settings)
@@ -434,6 +435,7 @@ private struct VerticallyCenteredLabeledContentStyle: LabeledContentStyle {
 private struct GeneralBubbleSection: View {
     @Binding var placement: BubblePlacement
     @Binding var distance: Double
+    @Binding var collapseAgentHooks: Bool
 
     var body: some View {
         Section {
@@ -448,6 +450,16 @@ private struct GeneralBubbleSection: View {
                 distance: $distance,
                 range: AiboLibraryRecord.bubbleDistanceRange
             )
+
+            Toggle(isOn: $collapseAgentHooks) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(String(localized: "Collapse Agent Hooks"))
+                    Text(String(localized: "Group multiple hooks from the same agent"))
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .toggleStyle(VerticallyCenteredSwitchToggleStyle())
         } header: {
             Text(String(localized: "Bubble"))
         }

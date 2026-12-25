@@ -25,6 +25,7 @@ public struct SettingsAppPreferencesWire: Codable, Sendable, Equatable {
     public var keystrokeOverlayEnabled: Bool
     public var keystrokeLingerSeconds: Int
     public var keystrokeMaxCount: Int
+    public var collapseAgentHooks: Bool
     public var webhookSecret: String
 
     public init(
@@ -33,6 +34,7 @@ public struct SettingsAppPreferencesWire: Codable, Sendable, Equatable {
         keystrokeOverlayEnabled: Bool,
         keystrokeLingerSeconds: Int,
         keystrokeMaxCount: Int,
+        collapseAgentHooks: Bool = true,
         webhookSecret: String
     ) {
         self.backup = backup
@@ -40,7 +42,19 @@ public struct SettingsAppPreferencesWire: Codable, Sendable, Equatable {
         self.keystrokeOverlayEnabled = keystrokeOverlayEnabled
         self.keystrokeLingerSeconds = keystrokeLingerSeconds
         self.keystrokeMaxCount = keystrokeMaxCount
+        self.collapseAgentHooks = collapseAgentHooks
         self.webhookSecret = webhookSecret
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        backup = try container.decode(AiboBackupSettings.self, forKey: .backup)
+        savedAiboPositionScreenUUID = try container.decodeIfPresent(String.self, forKey: .savedAiboPositionScreenUUID)
+        keystrokeOverlayEnabled = try container.decode(Bool.self, forKey: .keystrokeOverlayEnabled)
+        keystrokeLingerSeconds = try container.decode(Int.self, forKey: .keystrokeLingerSeconds)
+        keystrokeMaxCount = try container.decode(Int.self, forKey: .keystrokeMaxCount)
+        collapseAgentHooks = try container.decodeIfPresent(Bool.self, forKey: .collapseAgentHooks) ?? true
+        webhookSecret = try container.decode(String.self, forKey: .webhookSecret)
     }
 }
 

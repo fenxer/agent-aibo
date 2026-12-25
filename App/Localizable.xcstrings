@@ -1154,6 +1154,26 @@
         }
       }
     },
+    "Collapse Agent Hooks" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "折叠同类 Agent Hook"
+          }
+        }
+      }
+    },
+    "Collapsed hooks" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已折叠 hook"
+          }
+        }
+      }
+    },
     "Companion Time" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1477,6 +1497,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "桌面 Aibo"
+          }
+        }
+      }
+    },
+    "Details" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "详细"
           }
         }
       }
@@ -2104,12 +2134,42 @@
         }
       }
     },
+    "Group multiple hooks from the same agent" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同一 Agent 触发多个 Hook 时合并显示"
+          }
+        }
+      }
+    },
     "Hello, welcome to Aibo.\nAibo is a desktop pet-style app that displays local Agent hook information and remote Webhook information." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "你好哇，欢迎使用 Aibo。\nAibo 是一款桌宠应用，可展示本地 Agent Hook 信息与远程 Webhook 信息。"
+          }
+        }
+      }
+    },
+    "Hide" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收起"
+          }
+        }
+      }
+    },
+    "Hide %lld collapsed hooks" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收起已折叠的 %lld 个 hook"
           }
         }
       }
@@ -3904,6 +3964,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在访达中显示 %@"
+          }
+        }
+      }
+    },
+    "Show %lld collapsed hooks" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看已折叠的 %lld 个 hook"
           }
         }
       }

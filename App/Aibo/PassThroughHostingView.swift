@@ -111,6 +111,13 @@ final class PassThroughHostingView<Content: View>: NSHostingView<Content> {
             // still needs the click; otherwise fall through to the desktop.
         }
 
+        // Exact interactive collapse targets (tray / details close) may have
+        // SwiftUI hit testing disabled so taps stay owned by the panel monitor.
+        // Fall back to `self` so `ignoresMouseEvents` stays false over them.
+        if AiboPanelController.shared.containsCollapseHit(atBottomLeft: p) {
+            return super.hitTest(point) ?? self
+        }
+
         // Bubbles only — empty padding / music overflow / infinity frames pass through.
         if bubbleHitRects.contains(where: { $0.contains(p) }) {
             return super.hitTest(point)
