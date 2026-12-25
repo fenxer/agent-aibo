@@ -28,15 +28,16 @@ final class AiboLibraryStore {
     private let installer = PetdexInstaller()
     private var builtInHidden = false
     private var persistedBuiltInRecord = AiboLibraryRecord.builtInDefault
+    private var unsupportedRecords: [ExtensionValue] = []
     private var debouncedPersistTask: Task<Void, Never>?
 
     var selectedRecord: AiboLibraryRecord {
         records.first(where: { $0.id == selectedID }) ?? .builtInDefault
     }
 
-    /// Allocated size of `AiboPaths.aibosDirectory` (installed aibos + `library.json`).
+    /// Allocated size of all loaded aibos in `records`.
     func occupiedDiskBytes() -> Int64 {
-        allocatedSize(at: AiboPaths.aibosDirectory)
+        records.reduce(0) { $0 + occupiedDiskBytes(for: $1) }
     }
 
     func occupiedDiskBytes(for record: AiboLibraryRecord) -> Int64 {
@@ -144,6 +145,7 @@ final class AiboLibraryStore {
         selectedID = snap.selectedID
         records = snap.records.map { backfillMetadata($0) }
         builtInHidden = snap.builtInHidden
+        unsupportedRecords = file.unsupportedRecords
         if let saved = file.records.first(where: { $0.id == AiboLibraryDefaults.builtInID }) {
             persistedBuiltInRecord = savedBuiltInRecord(from: saved)
         } else if let visible = snap.records.first(where: { $0.id == AiboLibraryDefaults.builtInID }) {
@@ -808,7 +810,8 @@ final class AiboLibraryStore {
         let file = AiboLibraryFile(
             selectedID: selectedID,
             records: userRecords,
-            builtInHidden: hidden
+            builtInHidden: hidden,
+            unsupportedRecords: unsupportedRecords
         )
         do {
             try FileManager.default.createDirectory(

@@ -219,6 +219,9 @@ public struct AiboLibraryFile: Codable, Sendable, Equatable {
     public var records: [AiboLibraryRecord]
     /// When true, Default is omitted from the library as long as another aibo remains.
     public var builtInHidden: Bool
+    /// Raw JSON records that this version cannot decode (for example, a kind introduced on another
+    /// branch or newer release). Kept across saves so loading or editing the library never wipes them.
+    public var unsupportedRecords: [ExtensionValue]
 
     enum CodingKeys: String, CodingKey {
         case selectedID
@@ -229,24 +232,48 @@ public struct AiboLibraryFile: Codable, Sendable, Equatable {
     public init(
         selectedID: String = AiboLibraryDefaults.builtInID,
         records: [AiboLibraryRecord] = [],
-        builtInHidden: Bool = false
+        builtInHidden: Bool = false,
+        unsupportedRecords: [ExtensionValue] = []
     ) {
         self.selectedID = selectedID
         self.records = records
         self.builtInHidden = builtInHidden
+        self.unsupportedRecords = unsupportedRecords
     }
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         selectedID = try container.decode(String.self, forKey: .selectedID)
-        records = try container.decode([AiboLibraryRecord].self, forKey: .records)
+        var recordsContainer = try container.nestedUnkeyedContainer(forKey: .records)
+        var decoded: [AiboLibraryRecord] = []
+        var unsupported: [ExtensionValue] = []
+        while !recordsContainer.isAtEnd {
+            let raw = try recordsContainer.decode(ExtensionValue.self)
+            if let record = AiboLibraryCodec.decodeRecord(from: raw) {
+                decoded.append(record)
+            } else if case .object = raw {
+                unsupported.append(raw)
+            }
+        }
+        records = decoded
+        unsupportedRecords = unsupported
         builtInHidden = try container.decodeIfPresent(Bool.self, forKey: .builtInHidden) ?? false
     }
 
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(selectedID, forKey: .selectedID)
-        try container.encode(records, forKey: .records)
+        if unsupportedRecords.isEmpty {
+            try container.encode(records, forKey: .records)
+        } else {
+            var recordsContainer = container.nestedUnkeyedContainer(forKey: .records)
+            for record in records {
+                try recordsContainer.encode(record)
+            }
+            for raw in unsupportedRecords {
+                try recordsContainer.encode(raw)
+            }
+        }
         if builtInHidden {
             try container.encode(true, forKey: .builtInHidden)
         }
@@ -265,6 +292,15 @@ public enum AiboLibraryCodec {
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         encoder.dateEncodingStrategy = .iso8601
         return try encoder.encode(file)
+    }
+
+    static func decodeRecord(from raw: ExtensionValue) -> AiboLibraryRecord? {
+        guard case .object = raw,
+              let data = try? JSONEncoder().encode(raw)
+        else { return nil }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return try? decoder.decode(AiboLibraryRecord.self, from: data)
     }
 
     /// Merges disk file with the built-in default and resolves a valid selection.

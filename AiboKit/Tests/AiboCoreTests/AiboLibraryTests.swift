@@ -1016,3 +1016,58 @@ private func actionMappingPresentation(
 
     try? fileManager.removeItem(at: support)
 }
+
+@Test func aiboLibraryCodecSkipsAndPreservesUnsupportedRecordKinds() throws {
+    let json = """
+    {
+      "records": [
+        {
+          "bubbleDistance": -32,
+          "displayName": "Poli",
+          "id": "builtin.default",
+          "kind": "builtInDefault",
+          "relativePath": ""
+        },
+        {
+          "displayName": "Phoebibi",
+          "id": "petdex.phoebibi",
+          "installSource": "https://petdex.dev/pets/phoebibi",
+          "installedAt": "2026-08-16T05:15:32Z",
+          "kind": "petdex",
+          "relativePath": "petdex/phoebibi",
+          "scalePercent": 200,
+          "slug": "phoebibi",
+          "spriteFileName": "spritesheet.webp"
+        },
+        {
+          "displayName": "AvatarSample_B",
+          "id": "vrm.abc",
+          "kind": "vrm",
+          "relativePath": "vrm/abc",
+          "vrmAppearance": {
+            "framing": "bust",
+            "yawDegrees": 11.5
+          }
+        }
+      ],
+      "selectedID": "vrm.abc"
+    }
+    """
+
+    let decoded = try AiboLibraryCodec.decode(Data(json.utf8))
+    #expect(decoded.records.map(\.id) == [AiboLibraryDefaults.builtInID, "petdex.phoebibi"])
+    #expect(decoded.unsupportedRecords.count == 1)
+
+    let snap = AiboLibraryCodec.snapshot(from: decoded)
+    #expect(snap.selectedID == AiboLibraryDefaults.builtInID)
+    #expect(snap.records.map(\.id) == [AiboLibraryDefaults.builtInID, "petdex.phoebibi"])
+
+    let reencoded = try AiboLibraryCodec.encode(decoded)
+    let rawObject = try JSONSerialization.jsonObject(with: reencoded) as? [String: Any]
+    let rawRecords = rawObject?["records"] as? [[String: Any]]
+    #expect(rawRecords?.count == 3)
+    #expect(rawRecords?.last?["id"] as? String == "vrm.abc")
+    #expect(rawRecords?.last?["kind"] as? String == "vrm")
+    let nested = rawRecords?.last?["vrmAppearance"] as? [String: Any]
+    #expect(nested?["framing"] as? String == "bust")
+}

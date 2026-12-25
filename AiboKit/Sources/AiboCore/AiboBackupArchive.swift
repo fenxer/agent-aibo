@@ -283,8 +283,12 @@ public enum AiboBackupArchive {
     ) throws -> LibraryReplacement {
         let incomingFile = try libraryFile(in: source, fileManager: fileManager)
         var hidden = false
-        if fileManager.fileExists(atPath: destination.appendingPathComponent(AiboPaths.libraryFileName).path) {
-            hidden = (try? libraryFile(in: destination, fileManager: fileManager))?.builtInHidden ?? false
+        var localUnsupportedRecords: [ExtensionValue] = []
+        if fileManager.fileExists(atPath: destination.appendingPathComponent(AiboPaths.libraryFileName).path),
+           let localFile = try? libraryFile(in: destination, fileManager: fileManager)
+        {
+            hidden = localFile.builtInHidden
+            localUnsupportedRecords = localFile.unsupportedRecords
         }
         let merged = AiboBackupLibraryImport.merge(
             localRecords: localRecords,
@@ -320,7 +324,8 @@ public enum AiboBackupArchive {
             let file = AiboLibraryFile(
                 selectedID: selected,
                 records: AiboLibraryCodec.persistableRecords(from: merged.records),
-                builtInHidden: merged.builtInHidden
+                builtInHidden: merged.builtInHidden,
+                unsupportedRecords: localUnsupportedRecords
             )
             try encoder.encode(file).write(
                 to: staging.appendingPathComponent(AiboPaths.libraryFileName),
