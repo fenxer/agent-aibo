@@ -196,6 +196,95 @@ public struct PlaytimeSnapshot: Codable, Sendable, Equatable {
         records[index].updatedAtEpoch = epoch
     }
 
+    /// Restores missing records and raises undercounted totals from the daily ledger.
+    /// Never lowers an existing total or drops records. Returns `true` if modified.
+    @discardableResult
+    public mutating func reconcile(
+        with daily: PlaytimeDailyBook,
+        libraryRecords: [AiboLibraryRecord],
+        now: Date
+    ) -> Bool {
+        let epoch = Self.epoch(from: now)
+        let libraryByID = Dictionary(libraryRecords.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var didChange = false
+
+        for aiboID in daily.daysByAiboID.keys.sorted() {
+            let dailyTotal = daily.totalSeconds(aiboID: aiboID)
+            guard dailyTotal > 0 else { continue }
+
+            if let index = records.firstIndex(where: { $0.id == aiboID }) {
+                if dailyTotal > records[index].totalSeconds {
+                    records[index].totalSeconds = dailyTotal
+                    records[index].updatedAtEpoch = epoch
+                    didChange = true
+                }
+            } else {
+                records.append(
+                    Self.reconciledRecord(
+                        id: aiboID,
+                        totalSeconds: dailyTotal,
+                        libraryRecord: libraryByID[aiboID],
+                        epoch: epoch
+                    )
+                )
+                didChange = true
+            }
+        }
+        return didChange
+    }
+
+    private static func reconciledRecord(
+        id: String,
+        totalSeconds: Int,
+        libraryRecord: AiboLibraryRecord?,
+        epoch: Int64
+    ) -> PlaytimeRecord {
+        if let libraryRecord {
+            return PlaytimeRecord(
+                id: libraryRecord.id,
+                kind: libraryRecord.kind,
+                slug: libraryRecord.slug,
+                displayName: libraryRecord.displayName,
+                totalSeconds: totalSeconds,
+                updatedAtEpoch: epoch,
+                isOrphan: false
+            )
+        }
+        if id == AiboLibraryDefaults.builtInID {
+            return PlaytimeRecord(
+                id: id,
+                kind: .builtInDefault,
+                slug: nil,
+                displayName: AiboLibraryDefaults.builtInDisplayName,
+                totalSeconds: totalSeconds,
+                updatedAtEpoch: epoch,
+                isOrphan: true
+            )
+        }
+        if id.hasPrefix("petdex.") {
+            let rawSlug = String(id.dropFirst("petdex.".count))
+            let slug = rawSlug.isEmpty ? nil : rawSlug
+            return PlaytimeRecord(
+                id: id,
+                kind: .petdex,
+                slug: slug,
+                displayName: slug ?? id,
+                totalSeconds: totalSeconds,
+                updatedAtEpoch: epoch,
+                isOrphan: true
+            )
+        }
+        return PlaytimeRecord(
+            id: id,
+            kind: .staticImage,
+            slug: nil,
+            displayName: id,
+            totalSeconds: totalSeconds,
+            updatedAtEpoch: epoch,
+            isOrphan: true
+        )
+    }
+
     private func elapsedSeconds(since startedAtEpoch: Int64, now: Date) -> Int {
         let nowEpoch = Self.epoch(from: now)
         guard nowEpoch > startedAtEpoch else { return 0 }

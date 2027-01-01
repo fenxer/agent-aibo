@@ -33,6 +33,15 @@ public struct PlaytimeDailyBook: Codable, Sendable, Equatable {
         daysByAiboID[aiboID]?[dayKey] ?? 0
     }
 
+    public func totalSeconds(aiboID: String) -> Int {
+        guard let days = daysByAiboID[aiboID] else { return 0 }
+        return days.values.reduce(0) { partial, seconds in
+            guard seconds > 0 else { return partial }
+            let (sum, overflow) = partial.addingReportingOverflow(seconds)
+            return overflow ? Int.max : sum
+        }
+    }
+
     public func displayedSeconds(
         aiboID: String,
         dayKey: String,

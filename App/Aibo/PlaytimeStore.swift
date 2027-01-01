@@ -46,6 +46,7 @@ final class PlaytimeStore {
             self?.syncSession(persistLastGood: false)
         }
         power.start()
+        reconcileWithDaily()
         syncSession(persistLastGood: false)
     }
 
@@ -322,8 +323,19 @@ final class PlaytimeStore {
         }
     }
 
+    private func reconcileWithDaily() {
+        let didReconcile = snapshot.reconcile(
+            with: daily,
+            libraryRecords: AiboLibraryStore.shared.records,
+            now: Date()
+        )
+        if didReconcile, !snapshotWriteBlocked {
+            persist(includingLastGood: false)
+        }
+    }
+
     private func shouldRefreshLastGood() -> Bool {
-        guard let lastGoodPersistedAt else { return true }
+        guard let lastGoodPersistedAt else { return false }
         return !Calendar.current.isDate(lastGoodPersistedAt, inSameDayAs: Date())
     }
 }

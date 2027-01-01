@@ -205,6 +205,95 @@ private func date(_ epoch: Int64) -> Date {
     #expect(snapshot.record(id: "static.nova")?.id == "static.nova")
 }
 
+@Test func playtimeDailyTotalSecondsSumsAcrossYearAndIgnoresNonPositive() {
+    var book = PlaytimeDailyBook()
+    book.daysByAiboID = [
+        "builtin.default": [
+            "2026-12-30": 27_069,
+            "2026-12-31": 60_771,
+            "2027-01-01": 6_863,
+            "2027-01-02": -50,
+            "2027-01-03": 0,
+        ],
+        "overflow.test": [
+            "2026-12-31": Int.max - 10,
+            "2027-01-01": 100,
+        ],
+    ]
+    #expect(book.totalSeconds(aiboID: "builtin.default") == 94_703)
+    #expect(book.totalSeconds(aiboID: "overflow.test") == Int.max)
+    #expect(book.totalSeconds(aiboID: "missing") == 0)
+}
+
+@Test func playtimeReconcileRestoresMissingAndRaisesUndercountedTotals() {
+    var snapshot = PlaytimeSnapshot()
+    let builtIn = sampleRecord(id: AiboLibraryDefaults.builtInID, kind: .builtInDefault, name: "My Poli")
+    snapshot.ensureRecord(for: builtIn, now: date(10))
+    snapshot.records[0].totalSeconds = 94_703
+
+    let olderHigher = sampleRecord(id: "static.kept", name: "Kept")
+    snapshot.ensureRecord(for: olderHigher, now: date(10))
+    snapshot.records[1].totalSeconds = 5_000
+
+    let activePetdex = sampleRecord(id: "petdex.boba", kind: .petdex, slug: "boba", name: "Boba")
+
+    var daily = PlaytimeDailyBook()
+    daily.daysByAiboID = [
+        AiboLibraryDefaults.builtInID: ["2026-12-29": 100_000, "2026-12-30": 94_703],
+        "static.kept": ["2026-12-30": 1_200],
+        "petdex.boba": ["2026-12-28": 600],
+        "petdex.gone": ["2026-11-22": 40],
+        "vrm.0001": ["2026-12-30": 1_585],
+        "empty.zero": ["2026-12-30": 0],
+    ]
+
+    let changed = snapshot.reconcile(
+        with: daily,
+        libraryRecords: [builtIn, olderHigher, activePetdex],
+        now: date(200)
+    )
+    #expect(changed == true)
+    #expect(snapshot.record(id: AiboLibraryDefaults.builtInID)?.totalSeconds == 194_703)
+    #expect(snapshot.record(id: AiboLibraryDefaults.builtInID)?.displayName == "My Poli")
+    #expect(snapshot.record(id: "static.kept")?.totalSeconds == 5_000)
+
+    let boba = snapshot.record(id: "petdex.boba")
+    #expect(boba?.totalSeconds == 600)
+    #expect(boba?.kind == .petdex)
+    #expect(boba?.slug == "boba")
+    #expect(boba?.displayName == "Boba")
+    #expect(boba?.isOrphan == false)
+
+    let gone = snapshot.record(id: "petdex.gone")
+    #expect(gone?.totalSeconds == 40)
+    #expect(gone?.kind == .petdex)
+    #expect(gone?.slug == "gone")
+    #expect(gone?.displayName == "gone")
+    #expect(gone?.isOrphan == true)
+
+    let vrm = snapshot.record(id: "vrm.0001")
+    #expect(vrm?.totalSeconds == 1_585)
+    #expect(vrm?.isOrphan == true)
+
+    #expect(snapshot.record(id: "empty.zero") == nil)
+
+    // Re-running reconcile when already caught up is a no-op.
+    #expect(snapshot.reconcile(with: daily, libraryRecords: [builtIn, olderHigher, activePetdex], now: date(300)) == false)
+}
+
+@Test func playtimeReconcileRestoresBuiltInFallbackWhenAbsentFromLibrary() {
+    var snapshot = PlaytimeSnapshot()
+    var daily = PlaytimeDailyBook()
+    daily.daysByAiboID = [AiboLibraryDefaults.builtInID: ["2026-12-30": 3_600]]
+
+    #expect(snapshot.reconcile(with: daily, libraryRecords: [], now: date(10)) == true)
+    let builtIn = snapshot.record(id: AiboLibraryDefaults.builtInID)
+    #expect(builtIn?.kind == .builtInDefault)
+    #expect(builtIn?.displayName == AiboLibraryDefaults.builtInDisplayName)
+    #expect(builtIn?.totalSeconds == 3_600)
+    #expect(builtIn?.isOrphan == true)
+}
+
 private func utcPlusEightCalendar() -> Calendar {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = TimeZone(secondsFromGMT: 8 * 3600)!
